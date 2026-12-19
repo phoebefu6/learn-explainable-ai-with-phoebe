@@ -1,0 +1,80 @@
+"""Check the in-page model (assets/model-live.js) against materials/corbel.py. Internal.
+
+Run: python3 materials/compare_model.py            (exit 0 when every number agrees)
+     python3 materials/compare_model.py --plant    (plants one error in a copy of the JS; must exit 1)
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import corbel  # noqa: E402
+
+ROOT = corbel.ROOT
+
+
+def js_numbers(js_src: str) -> dict:
+    data = (ROOT / "assets" / "model-data.js").read_text()
+    prog = """
+var window = globalThis;
+%s
+%s
+var M = globalThis.MODEL, C = globalThis.CORBEL;
+var out = { key: M.keyNumbers(),
+  claims_full: M.scoreClaims(C.claims.filter(function (c) { return c[2]; }).map(function (c) { return c[0]; })),
+  claims_all: M.scoreClaims(C.claims.map(function (c) { return c[0]; })) };
+process.stdout.write(JSON.stringify(out));
+""" % (data, js_src)
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+        f.write(prog)
+    r = subprocess.run(["node", f.name], capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
+
+
+def diff(a, b, path="", out=None, tol=1e-9):
+    out = [] if out is None else out
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in sorted(set(a) | set(b)):
+            if k not in a or k not in b:
+                out.append(f"{path}.{k}: missing on one side")
+            else:
+                diff(a[k], b[k], f"{path}.{k}", out, tol)
+    elif isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            out.append(f"{path}: length {len(a)} vs {len(b)}")
+        for i, (x, y) in enumerate(zip(a, b)):
+            diff(x, y, f"{path}[{i}]", out, tol)
+    elif isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
+        if abs(a - b) > tol * max(1, abs(a)):
+            out.append(f"{path}: {a} vs {b}")
+    elif a != b:
+        out.append(f"{path}: {a!r} vs {b!r}")
+    return out
+
+
+def main() -> int:
+    src = (ROOT / "assets" / "model-live.js").read_text()
+    if "--plant" in sys.argv:
+        src = src.replace("0.07 * Math.max(0, r.debt - 38)", "0.07 * Math.max(0, r.debt - 39)", 1)
+    js = js_numbers(src)
+    py = json.loads(json.dumps(corbel.key_numbers()))
+    bad = diff(py, js["key"], "key", tol=1e-7)
+    c = js["claims_full"]
+    ng = sum(1 for x in corbel.CLAIMS if x[2])
+    if len(c["found"]) != ng or c["extra"] or c["missed"]:
+        bad.append(f"claims full flags do not score every gap: {c}")
+    if len(js["claims_all"]["extra"]) != len(corbel.CLAIMS) - ng:
+        bad.append("flagging every claim should give every fine claim as extra")
+    print(f"2 models, importance by shuffling, exact SHAP for {len(corbel.CASES)} applicants x 3 groups, partial dependence, counterfactuals, claim scoring: "
+          f"{len(bad)} differ")
+    for b in bad[:12]:
+        print("  ", b)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

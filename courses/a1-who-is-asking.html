@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 1 of 6. Before choosing an explanation method, ask who wants the explanation and what they will do with it. Four people ask a loan model why, and each needs a different answer. Learn the difference between explaining one decision and explaining a model, and read what US and EU rules say about reasons.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Who is asking, and what for - learn explainable AI with phoebe">
+<meta property="og:description" content="Session 1 of 6. Before choosing an explanation method, ask who wants the explanation and what they will do with it. Four people ask a loan model why, and each needs a different answer. Learn the difference between explaining one decision and explaining a model, and read what US and EU rules say about reasons.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/courses/a1-who-is-asking.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Who is asking, and what for - learn explainable AI with phoebe">
+<meta name="twitter:description" content="Session 1 of 6. Before choosing an explanation method, ask who wants the explanation and what they will do with it. Four people ask a loan model why, and each needs a different answer. Learn the difference between explaining one decision and explaining a model, and read what US and EU rules say about reasons.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 1 · Who is asking, and what for - learn explainable AI with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-explainable-ai-with-phoebe</a> / Session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Explainable AI · Session 1 of 6</div>
+    <h1>Who is asking, and <span class="accent">what for</span></h1>
+    <p class="sub">A loan model declines an applicant. The applicant asks why. So does the compliance officer, the data scientist who built it and the person who checks it. They are asking four different questions, and one chart cannot answer all of them. This session sorts the questions before any method appears.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Intermediate</span>
+      <span class="chip audience">Analysts, data scientists, risk and compliance reviewers, product owners</span>
+      <span class="chip audience">No code: a pen and paper is enough</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1.6">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Who asks why, the two kinds of explanation, and what the rules ask for</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: The explanation map</span>
+      <span class="a4" style="flex:1.6">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where this session sits</h2>
+    </div>
+    <p class="lede">These sessions are about one question: why did a model give this output, and can you trust the answer? The example is <strong>Corbel Credit, a constructed small lender</strong> with one loan model, made up for teaching. Its 2,000 applicants, its two models and its people are not real. The papers and rules quoted are real and were read on 19 December 2026. Nothing here is legal advice. An <strong>explanation</strong> is an answer to "why did the model give this output?". A <strong>column</strong>, also called a feature, is one thing the model reads about an applicant, such as income.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">🔍 Every diagram zooms</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with.</strong> You leave with an explanation map for one model you know: who asks why, what each person will do with the answer, whether they need one decision explained or the whole model, and the form the answer should take.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers who asks why</span>
+      <h2>Four people ask the same model why</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Corbel's model gives each applicant a score from 0 to 100 and approves at 60. One applicant scores 53.8 and is declined. Four people now ask why. Each will do something different with the answer, so each needs a different answer.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four people stand in a row, each with a speech bubble. The applicant asks why they were declined and needs something they can act on. The compliance officer asks for the main reasons and needs specific reasons for the notice. The data scientist asks what the model relies on and needs to find errors. The model validator asks whether the explanation is true and needs a test. Arrows go down from all four to one loan model.">
+        <defs>
+          <filter id="a1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1aB { font: 800 12px Inter, sans-serif; fill: #92400E; }
+          .a1aI { font: 400 11px Inter, sans-serif; fill: #1B1838; }
+          .a1aN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a1aS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a1aSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M50 40 L206 40 Q216 40 216 50 L216 88 Q216 98 206 98 L78 98 L60 112 L62 98 L50 98 Q40 98 40 88 L40 50 Q40 40 50 40 Z" fill="#FFFFFF"/>
+          <g transform="translate(106 120) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M128 238 L128 266" marker-end="url(#a1aAr)"/>
+          <path d="M260 40 L416 40 Q426 40 426 50 L426 88 Q426 98 416 98 L288 98 L270 112 L272 98 L260 98 Q250 98 250 88 L250 50 Q250 40 260 40 Z" fill="#FFFFFF"/>
+          <g transform="translate(316 120) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M338 238 L338 266" marker-end="url(#a1aAr)"/>
+          <path d="M470 40 L626 40 Q636 40 636 50 L636 88 Q636 98 626 98 L498 98 L480 112 L482 98 L470 98 Q460 98 460 88 L460 50 Q460 40 470 40 Z" fill="#FFFFFF"/>
+          <g transform="translate(526 120) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M548 238 L548 266" marker-end="url(#a1aAr)"/>
+          <path d="M680 40 L836 40 Q846 40 846 50 L846 88 Q846 98 836 98 L708 98 L690 112 L692 98 L680 98 Q670 98 670 88 L670 50 Q670 40 680 40 Z" fill="#FFFFFF"/>
+          <g transform="translate(736 120) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M758 238 L758 266" marker-end="url(#a1aAr)"/>
+          <rect x="40" y="272" width="806" height="40" rx="10" fill="#FDE9C4"/>
+        </g>
+        <text class="a1aI" x="52" y="73.0">"Why was I declined?"</text>
+        <text class="a1aB" x="128" y="210" text-anchor="middle">The applicant</text>
+        <text class="a1aS" x="128" y="228" text-anchor="middle">something to act on</text>
+        <text class="a1aI" x="262" y="65.5">"What are the main</text>
+        <text class="a1aI" x="262" y="80.5">reasons?"</text>
+        <text class="a1aB" x="338" y="210" text-anchor="middle">The compliance officer</text>
+        <text class="a1aS" x="338" y="228" text-anchor="middle">reasons for the notice</text>
+        <text class="a1aI" x="472" y="73.0">"What does it rely on?"</text>
+        <text class="a1aB" x="548" y="210" text-anchor="middle">The data scientist</text>
+        <text class="a1aS" x="548" y="228" text-anchor="middle">errors to fix</text>
+        <text class="a1aI" x="682" y="73.0">"Is that explanation true?"</text>
+        <text class="a1aB" x="758" y="210" text-anchor="middle">The model validator</text>
+        <text class="a1aS" x="758" y="228" text-anchor="middle">a test</text>
+        <text class="a1aI" x="443.0" y="296.0" text-anchor="middle">Corbel's loan model: a score from 0 to 100, approve at 60</text>
+        <text class="a1aN" x="40" y="330">Constructed. The same decision, four questions.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - one model, four questions</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Ask what they will do with it<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The applicant will change something, or complain. The compliance officer will write a notice. The data scientist will fix the model or the data. The model validator will approve or reject the method. An explanation is good when the person can do their job with it. Finale Doshi-Velez and Been Kim define interpretability as "the ability to explain or to present in understandable terms to a human", and argue that "Not all ML systems require interpretability."</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>People ask why this, instead of that<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Tim Miller reviewed research from philosophy and psychology on how people explain. His first finding: "Explanations are contrastive". In his words, "people do not ask why event P happened, but rather why event P happened instead of some event Q." The applicant is really asking why they were declined <em>instead of approved</em>. Session 3 shows that the answer depends on which "approved" you compare them with.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Plain words first<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Write down each person's question in their own words before you pick a method. If you cannot say what the person will do with the answer, you are not ready to choose how to explain. Miller also found that people "rarely, if ever, expect an explanation that consists of an actual and complete cause of an event." Most people want a few reasons, not all of them.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The reason that is not a reason.</strong> In a constructed Corbel complaint, the declined applicant received a letter saying they "did not reach the minimum score". The US rule for credit notices, Regulation B, says statements that an applicant "failed to achieve a qualifying score on the creditor's credit scoring system are insufficient." A score is the output. The applicant asked what drove it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers one decision or the whole model</span>
+      <h2>One decision, or the whole model</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Some questions are about one decision: why this applicant. Others are about the model as a whole: what it relies on across everyone. The first is called a local explanation, the second a global one. Most mistakes start when a global answer is handed to someone with a local question.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 358" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left, global: a crowd of small applicants above one bar chart of what the model relies on across all of them, four columns ranked. Right, local: one applicant above their own bars, some pushing the score up and some down, ending at 53.8. Between them a dashed line.">
+        <defs>
+          <filter id="a1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1bA { font: 700 11px Inter, sans-serif; fill: #2A2170; }
+          .a1bL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a1bN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a1bR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .a1bS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a1bSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(40 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(74 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(108 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(142 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(176 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(210 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(244 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(278 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(312 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(346 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <rect x="40" y="118" width="300" height="22" rx="6" fill="#E1DEF7"/>
+          <rect x="40" y="150" width="236" height="22" rx="6" fill="#E1DEF7"/>
+          <rect x="40" y="182" width="222" height="22" rx="6" fill="#E1DEF7"/>
+          <rect x="40" y="214" width="110" height="22" rx="6" fill="#E1DEF7"/>
+          <path d="M470 40 L470 318" fill="none" stroke-dasharray="6 5"/>
+          <g transform="translate(500 60) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#FDE9C4"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#FDE9C4"/></g>
+          <rect x="650.0" y="50" width="121.0" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="732.8" y="78" width="38.2" height="20" rx="6" fill="#FDE9C4"/>
+          <rect x="732.8" y="106" width="12.2" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="745.0" y="134" width="12.0" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="750.9" y="162" width="6.1" height="20" rx="6" fill="#FDE9C4"/>
+          <rect x="750.9" y="190" width="5.1" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="752.0" y="218" width="4.0" height="20" rx="6" fill="#FDE9C4"/>
+          <rect x="650.0" y="246" width="102.2" height="20" rx="6" fill="#FEF2F2"/>
+        </g>
+        <text class="a1bA" x="40" y="34">GLOBAL: THE WHOLE MODEL</text>
+        <text class="a1bS" x="350" y="134">column 1</text>
+        <text class="a1bS" x="286" y="166">column 2</text>
+        <text class="a1bS" x="272" y="198">column 3</text>
+        <text class="a1bS" x="160" y="230">column 4</text>
+        <text class="a1bL" x="40" y="296">For the data scientist and</text>
+        <text class="a1bL" x="40" y="314">the model validator</text>
+        <text class="a1bA" x="500" y="34">LOCAL: ONE DECISION</text>
+        <text class="a1bS" x="560" y="66">average</text>
+        <text class="a1bS" x="777.0" y="66">63.7</text>
+        <text class="a1bS" x="560" y="94">loan</text>
+        <text class="a1bS" x="777.0" y="94">-20.1</text>
+        <text class="a1bS" x="560" y="122">missed</text>
+        <text class="a1bS" x="751.0" y="122">+6.4</text>
+        <text class="a1bS" x="560" y="150">income</text>
+        <text class="a1bS" x="762.9" y="150">+6.3</text>
+        <text class="a1bS" x="560" y="178">history</text>
+        <text class="a1bS" x="762.9" y="178">-3.2</text>
+        <text class="a1bS" x="560" y="206">debt ratio</text>
+        <text class="a1bS" x="762.0" y="206">+2.7</text>
+        <text class="a1bS" x="560" y="234">address</text>
+        <text class="a1bS" x="762.0" y="234">-2.1</text>
+        <text class="a1bS" x="560" y="262">score</text>
+        <text class="a1bR" x="758.2" y="262">53.8, declined</text>
+        <text class="a1bL" x="500" y="296">For the applicant and</text>
+        <text class="a1bL" x="500" y="314">the compliance officer</text>
+        <text class="a1bN" x="40" y="344">Constructed Corbel numbers, applicant 1313 against all applicants. Pale amber: pulls the score down.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the crowd's answer is not one person's answer</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Local answers for people about themselves<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The applicant and the compliance officer need a <strong>local</strong> explanation: the reasons for this one decision. A chart of what matters across all applicants does not tell this applicant why they were declined. Their reasons can differ from the model's overall pattern. The columns that matter most across everyone need not be the ones that pulled this applicant down. Session 2 ranks Corbel's columns for the whole model.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Global answers for people about the model<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The data scientist and the model validator need a <strong>global</strong> explanation as well: what the model relies on, where it behaves strangely, and whether that makes sense. Zachary Lipton questioned the "oft-made assertions that linear models are interpretable and that deep neural networks are not", and named "transparency to humans and post-hoc explanations as competing notions." A <strong>post-hoc</strong> explanation is one computed after the model is built, from the outside.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Explaining is not justifying<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>An explanation says what drove the output. It does not say the output was right or fair. A model can be explained perfectly and still rely on something it should not. Keep the two questions apart: "why did it say this?" and "should it say this?". Session 6 returns to explanations offered as proof of fairness.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Build it simple, or explain it afterwards?</strong> Cynthia Rudin argued in 2019 that for high-stakes decisions "The way forward is to design models that are inherently interpretable." Scott Lundberg and Su-In Lee presented their 2017 method, SHAP, as an answer to "a tension between accuracy and interpretability". Both positions are held by serious researchers, and the argument is not settled. Session 6 sets them side by side.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers what the rules ask for</span>
+      <h2>What the rules ask for, in their own words</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Credit is one of the places where explanations are written into rules. Read what the texts say, not what people say they say. The words matter: "specific reasons", "main elements of the decision", "meaningful information about the logic involved". None of them names a method.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three documents side by side. United States, Regulation B: specific principal reasons, and more than four is not likely to help. European Union AI Act, Article 86: clear and meaningful explanations of the role of the AI system. GDPR Articles 22 and 15: human intervention, and meaningful information about the logic involved. Below, a notice letter to the applicant with four lines.">
+        <defs>
+          <filter id="a1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1cB { font: 800 12px Inter, sans-serif; fill: #92400E; }
+          .a1cL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a1cN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a1cS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a1cSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M40 40 L94 40 L110 56 L110 128 L40 128 Z" fill="#FFFFFF"/><path d="M94 40 L94 56 L110 56"/><path d="M52 70 L98 70" stroke="#4A4766" stroke-width="1.4"/><path d="M52 83 L84 83" stroke="#4A4766" stroke-width="1.4"/><path d="M52 96 L98 96" stroke="#4A4766" stroke-width="1.4"/><path d="M52 109 L84 109" stroke="#4A4766" stroke-width="1.4"/>
+          <path d="M330 40 L384 40 L400 56 L400 128 L330 128 Z" fill="#FFFFFF"/><path d="M384 40 L384 56 L400 56"/><path d="M342 70 L388 70" stroke="#4A4766" stroke-width="1.4"/><path d="M342 83 L374 83" stroke="#4A4766" stroke-width="1.4"/><path d="M342 96 L388 96" stroke="#4A4766" stroke-width="1.4"/><path d="M342 109 L374 109" stroke="#4A4766" stroke-width="1.4"/>
+          <path d="M620 40 L674 40 L690 56 L690 128 L620 128 Z" fill="#FFFFFF"/><path d="M674 40 L674 56 L690 56"/><path d="M632 70 L678 70" stroke="#4A4766" stroke-width="1.4"/><path d="M632 83 L664 83" stroke="#4A4766" stroke-width="1.4"/><path d="M632 96 L678 96" stroke="#4A4766" stroke-width="1.4"/><path d="M632 109 L664 109" stroke="#4A4766" stroke-width="1.4"/>
+          <path d="M75 140 L300 196" marker-end="url(#a1cAr)"/>
+          <path d="M365 140 L380 186" marker-end="url(#a1cAr)"/>
+          <path d="M655 140 L470 196" marker-end="url(#a1cAr)"/>
+          <path d="M320 190 L424 190 L440 206 L440 274 L320 274 Z" fill="#FDE9C4"/><path d="M424 190 L424 206 L440 206"/><path d="M332 220 L428 220" stroke="#4A4766" stroke-width="1.4"/><path d="M332 233 L414 233" stroke="#4A4766" stroke-width="1.4"/><path d="M332 246 L428 246" stroke="#4A4766" stroke-width="1.4"/><path d="M332 259 L414 259" stroke="#4A4766" stroke-width="1.4"/>
+        </g>
+        <text class="a1cB" x="124" y="60">US, Regulation B</text>
+        <text class="a1cS" x="124" y="80">specific, principal reasons</text>
+        <text class="a1cS" x="124" y="98">more than four: not likely</text>
+        <text class="a1cS" x="124" y="114">to help</text>
+        <text class="a1cB" x="414" y="60">EU AI Act, Article 86</text>
+        <text class="a1cS" x="414" y="80">clear and meaningful</text>
+        <text class="a1cS" x="414" y="98">explanations of the role</text>
+        <text class="a1cS" x="414" y="114">of the AI system</text>
+        <text class="a1cB" x="704" y="60">GDPR, Art. 22 and 15</text>
+        <text class="a1cS" x="704" y="80">human intervention;</text>
+        <text class="a1cS" x="704" y="98">meaningful information</text>
+        <text class="a1cS" x="704" y="114">about the logic involved</text>
+        <text class="a1cL" x="454" y="214">The notice to the applicant:</text>
+        <text class="a1cS" x="454" y="232">the main reasons, in words</text>
+        <text class="a1cS" x="454" y="248">they can act on</text>
+        <text class="a1cN" x="40" y="292">Short phrases from the texts, read 19 December 2026. Not legal advice.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three texts, and none of them names a method</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>United States: specific reasons<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Regulation B says the statement of reasons "must be specific and indicate the principal reason(s) for the adverse action." Its official interpretation adds that "disclosure of more than four reasons is not likely to be helpful to the applicant" and that the reasons "must relate to and accurately describe the factors actually considered or scored". In 2022 the US Consumer Financial Protection Bureau wrote that "A creditor's lack of understanding of its own methods is therefore not a cognizable defense".</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>European Union: the role of the system<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The EU AI Act lists systems used "to evaluate the creditworthiness of natural persons or establish their credit score" as high-risk (Annex III, point 5(b)). Article 86 gives an affected person "the right to obtain from the deployer clear and meaningful explanations of the role of the AI system in the decision-making procedure and the main elements of the decision taken." A 2026 amendment, Regulation (EU) 2026/1744, moved the high-risk obligations for Annex III systems to 2 December 2027. For the Act in depth, see <a href="https://phoebefu6.github.io/learn-ai-governance-with-phoebe/">AI Governance &amp; the EU AI Act</a>.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The GDPR wording<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>People often say the GDPR gives a "right to explanation". Article 22 does not use those words. It gives a right "not to be subject to a decision based solely on automated processing" with significant effects, with exceptions, and "at least the right to obtain human intervention". Article 15(1)(h) gives a right to "meaningful information about the logic involved". Read the articles themselves before quoting them in a meeting.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The checklist is not enough.</strong> In 2023 the Consumer Financial Protection Bureau said lenders using complex models could not simply pick from the sample list of reasons: "Creditors that simply select the closest, but nevertheless inaccurate, identifiable factors from the checklist of sample reasons are not in compliance with the law." The bureau's website now marks that circular as archived (last modified 11 April 2025). It still shows what a regulator expected a reason to be: specific, and true to the model.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The explanation map</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Build an explanation map for Corbel's loan model, then for a model you know. For each person who asks why: their question in their words, what they will do with the answer, whether it is about one decision or the whole model, and the form the answer should take.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps: list who asks, write each question and what they will do, mark one decision or the whole model, choose the form.">
+        <defs>
+          <filter id="a1dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1dB { font: 800 12px Inter, sans-serif; fill: #92400E; }
+          .a1dI { font: 400 11px Inter, sans-serif; fill: #1B1838; }
+          .a1dL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a1dN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a1dS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a1dSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(40 44) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(66 44) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <g transform="translate(92 44) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M148 78 L190 78" marker-end="url(#a1dAr)"/>
+          <path d="M214 40 L304 40 Q314 40 314 50 L314 80 Q314 90 304 90 L242 90 L224 104 L226 90 L214 90 Q204 90 204 80 L204 50 Q204 40 214 40 Z" fill="#FFFFFF"/>
+          <path d="M330 78 L372 78" marker-end="url(#a1dAr)"/>
+          <g transform="translate(388 44) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#FDE9C4"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#FDE9C4"/></g>
+          <circle cx="440" cy="60" r="5" fill="#E1DEF7"/>
+          <circle cx="456" cy="60" r="5" fill="#E1DEF7"/>
+          <circle cx="472" cy="60" r="5" fill="#E1DEF7"/>
+          <circle cx="440" cy="78" r="5" fill="#E1DEF7"/>
+          <circle cx="456" cy="78" r="5" fill="#E1DEF7"/>
+          <circle cx="472" cy="78" r="5" fill="#E1DEF7"/>
+          <path d="M500 78 L542 78" marker-end="url(#a1dAr)"/>
+          <path d="M560 34 L610 34 L626 50 L626 118 L560 118 Z" fill="#FDE9C4"/><path d="M610 34 L610 50 L626 50"/><path d="M572 64 L614 64" stroke="#4A4766" stroke-width="1.4"/><path d="M572 77 L600 77" stroke="#4A4766" stroke-width="1.4"/><path d="M572 90 L614 90" stroke="#4A4766" stroke-width="1.4"/><path d="M572 103 L600 103" stroke="#4A4766" stroke-width="1.4"/>
+        </g>
+        <text class="a1dB" x="84" y="156" text-anchor="middle">Who asks</text>
+        <text class="a1dS" x="84" y="174" text-anchor="middle">5 min</text>
+        <text class="a1dI" x="216" y="69.0">"Why?"</text>
+        <text class="a1dL" x="259" y="156" text-anchor="middle">Question and use</text>
+        <text class="a1dS" x="259" y="174" text-anchor="middle">7 min</text>
+        <text class="a1dL" x="430" y="156" text-anchor="middle">Local or global</text>
+        <text class="a1dS" x="430" y="174" text-anchor="middle">4 min</text>
+        <text class="a1dL" x="593" y="156" text-anchor="middle">The form</text>
+        <text class="a1dS" x="593" y="174" text-anchor="middle">6 min</text>
+        <text class="a1dN" x="30" y="222">Choose the method last. It is the answer to a question someone has to ask first.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - who asks, what for, local or global, what form</figcaption>
+    </figure>
+
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Who asks.</strong> Five minutes. List everyone who might ask why Corbel's model declined an applicant. Include people outside the team: the applicant, a complaints handler, a regulator.</p>
+        <div class="prompt-box good"><span class="label">★ Corbel's list, after you have tried</span>The applicant
+The complaints team
+The compliance officer
+The credit risk lead
+The data scientist
+The model validator
+A regulator, after a complaint</div>
+      </div>
+      <div class="step">
+        <p><strong>Question and use.</strong> Seven minutes. For each person, write their question in their own words, and the one thing they will do with the answer.</p>
+        <div class="prompt-box good"><span class="label">★ Three rows of Corbel's map</span>Applicant: "Why was I declined?"
+  Will: change something, or complain
+Compliance officer: "Main reasons?"
+  Will: write the notice
+Model validator: "Is the
+  explanation true?"
+  Will: approve or reject the method</div>
+      </div>
+      <div class="step">
+        <p><strong>Local or global.</strong> Four minutes. Mark each question L (one decision) or G (the whole model). Some are both. Circle any person who would be given a G answer to an L question today.</p>
+        <div class="prompt-box good"><span class="label">★ Corbel, after you have tried</span>Applicant            L
+Complaints team      L
+Compliance officer   L, and G for
+                     the list of reasons
+Credit risk lead     G
+Data scientist       G, then L
+Model validator      G and L</div>
+      </div>
+      <div class="step">
+        <p><strong>The form.</strong> Six minutes. For each person, choose the form: a few reasons in words, a chart, a number, a "what would change it" sentence. Then fill <code>explanation-review-template.md</code> from <a href="https://github.com/phoebefu6/learn-explainable-ai-with-phoebe/tree/main/starter">the starter</a> for one model you know, or use paper. Ask a partner which person on your map would be least satisfied.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">An explanation plan nobody can use</span>Audience: everyone.
+Method: SHAP chart on the dashboard.
+Local or global: not decided.
+Applicant notice: "score below threshold".
+
+Done?</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li>Ask one person who uses a model you know what they would want to know when it gets a case wrong. Write their words down.</li>
+      <li>Find a notice or message your organisation sends after an automated decision, and count its reasons.</li>
+      <li>Read Article 22 of the GDPR or 12 CFR 1002.9 in full. They are short.</li>
+      <li>Write one question about your model that only a global explanation can answer.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · A declined applicant receives a chart of the five columns that matter most across all applicants. What is wrong with it?</p>
+      <button class="qopt" type="button">A · It shows too few columns</button>
+      <button class="qopt" type="button">B · It answers a question about the whole model, not about this applicant's decision</button>
+      <button class="qopt" type="button">C · Charts are not allowed in a notice</button>
+      <button class="qopt" type="button">D · It should show the model's accuracy</button>
+      <p class="qwhy">The applicant asked a local question. A global chart can rank columns this applicant does not even have a problem with.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · Tim Miller found that explanations are contrastive. For a declined applicant, what does that mean in practice?</p>
+      <button class="qopt" type="button">A · The explanation should list every column</button>
+      <button class="qopt" type="button">B · The explanation should use contrasting colours</button>
+      <button class="qopt" type="button">C · The explanation should compare two models</button>
+      <button class="qopt" type="button">D · The applicant wants to know why declined instead of approved, so the answer depends on what approved looks like</button>
+      <p class="qwhy">"Why P instead of Q": the Q is a comparison group. Session 3 shows that changing it changes the reasons.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Which statement about the rules quoted in this session is accurate?</p>
+      <button class="qopt" type="button">A · None of them names a specific explanation method</button>
+      <button class="qopt" type="button">B · They all require SHAP values</button>
+      <button class="qopt" type="button">C · They all use the words "right to explanation"</button>
+      <button class="qopt" type="button">D · They only apply to deep learning models</button>
+      <p class="qwhy">Regulation B asks for specific principal reasons, the EU AI Act for clear and meaningful explanations of the system's role, the GDPR for meaningful information about the logic. The method is your choice, and you must be able to defend it.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Interpretability defined; not all ML systems require it</span><span class="note">Doshi-Velez F, Kim B, Towards A Rigorous Science of Interpretable Machine Learning, arXiv 1702.08608, 2017. Read 19 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Explanations are contrastive; people rarely expect a complete cause</span><span class="note">Miller T, Explanation in artificial intelligence: Insights from the social sciences, Artificial Intelligence 267, 2019 (quotes from the arXiv preprint)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Linear models and transparency vs post-hoc explanations</span><span class="note">Lipton ZC, The Mythos of Model Interpretability, ACM Queue 16(3), 2018 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Specific principal reasons; a qualifying score is insufficient</span><span class="note">12 CFR 1002.9 (Regulation B), eCFR text as of 1 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">More than four reasons not likely helpful; reasons must describe factors actually scored</span><span class="note">12 CFR Part 1002, Supplement I, comment 9(b)(2)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Lack of understanding of its own methods is not a defence</span><span class="note">Consumer Financial Protection Bureau, Circular 2022-03, 26 May 2022</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The sample checklist is not enough</span><span class="note">Consumer Financial Protection Bureau, Circular 2023-03, 19 September 2023 (marked archived)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Article 86 and Annex III point 5(b)</span><span class="note">Regulation (EU) 2024/1689 (AI Act), Official Journal 12 July 2024</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">High-risk obligations for Annex III from 2 December 2027</span><span class="note">Regulation (EU) 2026/1744 (Digital Omnibus on AI), Official Journal 24 July 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Articles 22 and 15(1)(h)</span><span class="note">Regulation (EU) 2016/679 (GDPR)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Design inherently interpretable models; a tension between accuracy and interpretability</span><span class="note">Rudin C, Nature Machine Intelligence, 2019; Lundberg SM, Lee SI, NeurIPS 2017 (abstracts)</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Corbel Credit, its applicants and its complaint</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Ask first</b><span>Who asks, and what will they do with it?</span></div>
+      <div class="cheat-item"><b>Contrastive</b><span>Why this, instead of that?</span></div>
+      <div class="cheat-item"><b>Local</b><span>One decision.</span></div>
+      <div class="cheat-item"><b>Global</b><span>The whole model.</span></div>
+      <div class="cheat-item"><b>Explain is not justify</b><span>Why it said it is not whether it should.</span></div>
+      <div class="cheat-item"><b>The rules</b><span>Specific reasons; no method named.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The data scientist's first global question is usually: which columns matter most? Session 2 answers it by shuffling one column at a time, and shows how two related columns can make the ranking mislead.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 1 of 6 · learn-explainable-ai-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="a2-feature-importance-and-its-traps.html">Next: Feature importance and its traps →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

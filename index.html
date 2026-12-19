@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Why a model said what it said, and when the explanation misleads: importance by shuffling, exact Shapley values, partial dependence, counterfactuals and explaining language models. Six hands-on sessions on a constructed lender.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Learn Explainable AI with Phoebe">
+<meta property="og:description" content="Why a model said what it said, and when the explanation misleads: importance by shuffling, exact Shapley values, partial dependence, counterfactuals and explaining language models. Six hands-on sessions on a constructed lender.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/assets/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learn Explainable AI with Phoebe">
+<meta name="twitter:description" content="Why a model said what it said, and when the explanation misleads: importance by shuffling, exact Shapley values, partial dependence, counterfactuals and explaining language models. Six hands-on sessions on a constructed lender.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Learn Explainable AI with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=1">
+<style>
+
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo-deep); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo-deep); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg, #fff, var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+  main.wrap { padding-top: 2rem; }
+  main .section table a { color: #4A3FB5; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn with Phoebe · Data science</div>
+    <h1>Explainable <span class="accent">AI</span></h1>
+    <p class="sub">For analysts and data scientists who have to explain a model, and the risk, compliance and product people who receive the explanation. Learn why a model gave an output, compute the explanation yourself, and learn where it can mislead: related columns, the comparison group behind every reason, averages that hide groups, changes nobody can make, and written reasoning that does not match what drove the answer. Five sessions run on a live loan model of a constructed lender. No code needed.</p>
+    <div class="stats-row">
+      <div class="stat"><b data-count="6">6</b><span>sessions</span></div>
+      <div class="stat"><b data-count="5">5</b><span>live exercises</span></div>
+      <div class="stat"><b data-count="64">64</b><span>combinations, computed exactly</span></div>
+      <div class="stat"><b data-count="45">45</b><span>min per session</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>The six sessions 🧾</h2>
+      <p class="plede">Each session ends with one page for a model you work with. The worked example is Corbel Credit, a constructed small lender with 2,000 applicants and one loan model.</p>
+    </div>
+
+    <div class="course-grid">
+      <a class="course-card" href="courses/a1-who-is-asking.html" style="--diff:#34D399">
+        <span class="cicon">🙋</span>
+        <span class="cnum">Session 1</span>
+        <h3>Who is asking, and what for</h3>
+        <p>Four people ask a loan model why. Sort their questions before any method: one decision or the whole model, and what the rules ask for.</p>
+      </a>
+      <a class="course-card" href="courses/a2-feature-importance-and-its-traps.html" style="--diff:#34D399">
+        <span class="cicon">🔀</span>
+        <span class="cnum">Session 2</span>
+        <h3>Feature importance and its traps</h3>
+        <p>Shuffle one column at a time and see what the model loses. Then rebuild the model without income and see what happens to the column most related to it.</p>
+      </a>
+      <a class="course-card" href="courses/a3-shap-computed-exactly.html" style="--diff:#FBBF24">
+        <span class="cicon">🧮</span>
+        <span class="cnum">Session 3</span>
+        <h3>SHAP, computed exactly</h3>
+        <p>Exact Shapley values for one decision, from all 64 combinations. Change the comparison group and the reasons change.</p>
+        <span class="meta"><span class="pill amber">the main exercise</span></span>
+      </a>
+      <a class="course-card" href="courses/a4-partial-dependence.html" style="--diff:#FBBF24">
+        <span class="cicon">📈</span>
+        <span class="cnum">Session 4</span>
+        <h3>Partial dependence and the averages that hide</h3>
+        <p>The average curve as one column slides, and the individual curves it hides, including the points no real applicant could have.</p>
+      </a>
+      <a class="course-card" href="courses/a5-counterfactuals.html" style="--diff:#FB923C">
+        <span class="cicon">🎚️</span>
+        <span class="cnum">Session 5</span>
+        <h3>Counterfactuals: what would change the decision</h3>
+        <p>The smallest change that would flip a decline, and the applicants for whom no realistic change exists.</p>
+      </a>
+      <a class="course-card" href="courses/a6-explaining-llms.html" style="--diff:#FB923C">
+        <span class="cicon">🔍</span>
+        <span class="cnum">Session 6</span>
+        <h3>Explaining LLMs, and when explanations mislead</h3>
+        <p>Attention, written reasoning and model internals, explanations that can be gamed, and a review of an explanation vendor.</p>
+        <span class="meta"><span class="pill amber">final review</span></span>
+      </a>
+    </div>
+
+    <div class="diff-legend">
+      <span><i style="background:#34D399"></i>start here</span>
+      <span><i style="background:#FBBF24"></i>building</span>
+      <span><i style="background:#FB923C"></i>checked and explained</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths">
+      <h2>Choose your path 🗺️</h2>
+      <p class="plede">Bring a model you build, review or are being sold, or use Corbel's.</p>
+      <div class="path"><b>🌱 New to explanations</b>
+        <a class="pstep" href="courses/a1-who-is-asking.html">S1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a2-feature-importance-and-its-traps.html">S2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a3-shap-computed-exactly.html">S3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a4-partial-dependence.html">S4</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a5-counterfactuals.html">S5</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a6-explaining-llms.html">S6</a>
+        <span style="font-size:.82rem;color:var(--muted)">in order, one or two a week</span>
+      </div>
+      <div class="path"><b>⚖️ I review or sign off models</b>
+        <a class="pstep" href="courses/a1-who-is-asking.html">S1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a3-shap-computed-exactly.html">S3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a5-counterfactuals.html">S5</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a6-explaining-llms.html">S6</a>
+        <span style="font-size:.82rem;color:var(--muted)">who asks, reasons, recourse, the review</span>
+      </div>
+      <div class="path"><b>🛠️ I build models</b>
+        <a class="pstep" href="courses/a2-feature-importance-and-its-traps.html">S2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a3-shap-computed-exactly.html">S3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a4-partial-dependence.html">S4</a>
+        <span style="font-size:.82rem;color:var(--muted)">importance, Shapley values, partial dependence</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Your passport 🎫</h2>
+      <p class="plede">Clear all three quiz questions in a session and it gets stamped. Six stamps, and they live in this browser only.</p>
+    </div>
+    <div class="pp-strip"></div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>What is real here 🧾</h2>
+      <p class="plede">The lender is made up, and the papers and the rules are real. Here is which is which.</p>
+    </div>
+    <table class="clean">
+      <tr><th>What you will see</th><th>Status</th></tr>
+      <tr><td>Corbel Credit, its applicants, its two models and its vendor</td><td>Constructed for teaching, and labelled on the pages</td></tr>
+      <tr><td>The starter: 2,000 applicants, a notice template and an explanation review</td><td>Yours to keep and change. The CSV file opens in any spreadsheet app and holds the same applicants as the exercises. <a href="https://github.com/phoebefu6/learn-explainable-ai-with-phoebe/tree/main/starter">Read the starter</a></td></tr>
+      <tr><td>Results of the exercises</td><td>Calculated in your browser from the constructed applicants, and matched by a separate Python program. They show how the methods behave, not how any real lender or model performs. Nothing on these pages is legal advice</td></tr>
+      <tr><td>The papers, US and EU rules, and the quotes</td><td>Read at the original source on 19 December 2026</td></tr>
+    </table>
+  </section>
+
+  <section class="section mm-section">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">All six sessions at a glance - hover a session to spotlight its concepts, click any node to jump in.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+
+  <footer class="pagefoot">
+    <span>learn-explainable-ai-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span>Next: <a href="https://phoebefu6.github.io/learn-model-risk-with-phoebe/">Model Risk ↗</a></span>
+  </footer>
+
+</main>
+
+<script>
+window.MINDMAP_DATA = {
+  "title": "Explainable\nAI",
+  "centerColor": "#2A2170",
+  "sessions": [
+    {
+      "label": "Who asks",
+      "href": "courses/a1-who-is-asking.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Who asks",
+          "href": "courses/a1-who-is-asking.html"
+        },
+        {
+          "label": "Local and global",
+          "href": "courses/a1-who-is-asking.html"
+        },
+        {
+          "label": "The rules",
+          "href": "courses/a1-who-is-asking.html"
+        }
+      ]
+    },
+    {
+      "label": "Importance",
+      "href": "courses/a2-feature-importance-and-its-traps.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Shuffling",
+          "href": "courses/a2-feature-importance-and-its-traps.html"
+        },
+        {
+          "label": "Related columns",
+          "href": "courses/a2-feature-importance-and-its-traps.html"
+        },
+        {
+          "label": "Ranking",
+          "href": "courses/a2-feature-importance-and-its-traps.html"
+        }
+      ]
+    },
+    {
+      "label": "Shapley values",
+      "href": "courses/a3-shap-computed-exactly.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Shapley values",
+          "href": "courses/a3-shap-computed-exactly.html"
+        },
+        {
+          "label": "Comparison group",
+          "href": "courses/a3-shap-computed-exactly.html"
+        },
+        {
+          "label": "Impossible applicants",
+          "href": "courses/a3-shap-computed-exactly.html"
+        }
+      ]
+    },
+    {
+      "label": "Partial dependence",
+      "href": "courses/a4-partial-dependence.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Partial dependence",
+          "href": "courses/a4-partial-dependence.html"
+        },
+        {
+          "label": "Individual curves",
+          "href": "courses/a4-partial-dependence.html"
+        },
+        {
+          "label": "Extrapolation",
+          "href": "courses/a4-partial-dependence.html"
+        }
+      ]
+    },
+    {
+      "label": "Counterfactuals",
+      "href": "courses/a5-counterfactuals.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Counterfactuals",
+          "href": "courses/a5-counterfactuals.html"
+        },
+        {
+          "label": "Recourse",
+          "href": "courses/a5-counterfactuals.html"
+        },
+        {
+          "label": "The notice",
+          "href": "courses/a5-counterfactuals.html"
+        }
+      ]
+    },
+    {
+      "label": "LLMs and misleading",
+      "href": "courses/a6-explaining-llms.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Language models",
+          "href": "courses/a6-explaining-llms.html"
+        },
+        {
+          "label": "Faithfulness",
+          "href": "courses/a6-explaining-llms.html"
+        },
+        {
+          "label": "Review",
+          "href": "courses/a6-explaining-llms.html"
+        }
+      ]
+    }
+  ]
+};
+</script>
+<script src="assets/mindmap.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>

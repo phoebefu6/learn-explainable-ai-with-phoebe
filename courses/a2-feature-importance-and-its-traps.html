@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 2 of 6. Shuffle one column and count how much accuracy a model loses: that is the column&#x27;s importance. Learn why related columns share or lose credit, why two equally accurate models can rank columns differently, and why shuffling scores applicants who could not exist.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Feature importance and its traps - learn explainable AI with phoebe">
+<meta property="og:description" content="Session 2 of 6. Shuffle one column and count how much accuracy a model loses: that is the column&#x27;s importance. Learn why related columns share or lose credit, why two equally accurate models can rank columns differently, and why shuffling scores applicants who could not exist.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/courses/a2-feature-importance-and-its-traps.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Feature importance and its traps - learn explainable AI with phoebe">
+<meta name="twitter:description" content="Session 2 of 6. Shuffle one column and count how much accuracy a model loses: that is the column&#x27;s importance. Learn why related columns share or lose credit, why two equally accurate models can rank columns differently, and why shuffling scores applicants who could not exist.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 2 · Feature importance and its traps - learn explainable AI with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-explainable-ai-with-phoebe</a> / Session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Explainable AI · Session 2 of 6</div>
+    <h1>Feature importance and <span class="accent">its traps</span></h1>
+    <p class="sub">The data scientist's first global question is usually: which columns matter most? The common answer is to shuffle one column at a time and count how much accuracy the model loses. The method is simple and works on any model. It can also mislead in two ways you can learn to spot: related columns, and applicants who could not exist.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Intermediate</span>
+      <span class="chip audience">Analysts, data scientists, risk and compliance reviewers, product owners</span>
+      <span class="chip audience">No code: the exercise runs in the page</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1.6">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Importance by shuffling, related columns, and applicants who could not exist</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: Shuffle and re-rank: an importance check</span>
+      <span class="a4" style="flex:1.6">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where this session sits</h2>
+    </div>
+    <p class="lede">Session 1 sorted the questions. This session answers a <strong>global</strong> one, about the model as a whole: what does it rely on across all applicants? The example is <strong>Corbel Credit, a constructed small lender</strong>. Its 2,000 applicants, its two models and its people are made up for teaching. The papers quoted are real and were read on 19 December 2026. <strong>Importance by shuffling</strong>, also called permutation importance, is the accuracy a model loses when one column is shuffled.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">🔍 Every diagram zooms</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with.</strong> You leave with an importance check you can run on a model you know: the ranking, the related columns named next to it, what it was compared with, and what each number does not tell you.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers importance by shuffling</span>
+      <h2>Shuffle one column, count what is lost</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Take applicants the model has already scored. Shuffle one column, say debt ratio, so each person gets someone else's value. Keep every other column as it was. Score them again. If the model now gets more decisions wrong, it was relying on that column. The accuracy it loses is that column's importance.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A toy table of six people. Each row has two grey cards for columns that stay put and one amber card for the column being shuffled. Lines show the amber cards changing places between the left copy and the right copy. Before the shuffle, 5 of 6 decisions are right; after it, 3 of 6. On the right, two bars: the part lost is marked in amber and is the column&#x27;s importance.">
+        <defs>
+          <filter id="a2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2aA { font: 700 11px Inter, sans-serif; fill: #2A2170; }
+          .a2aB { font: 800 12px Inter, sans-serif; fill: #92400E; }
+          .a2aL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a2aN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a2aS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a2aSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(40 58) scale(0.4)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M72 72 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#3B2F8F"/>
+          <rect x="94" y="62" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="136" y="62" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="180" y="60" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="187" cy="72" r="2.2" fill="#3B2F8F"/>
+          <rect x="330" y="60" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="337" cy="72" r="2.2" fill="#3B2F8F"/>
+          <circle cx="343" cy="72" r="2.2" fill="#3B2F8F"/>
+          <circle cx="349" cy="72" r="2.2" fill="#3B2F8F"/>
+          <circle cx="355" cy="72" r="2.2" fill="#3B2F8F"/>
+          <circle cx="361" cy="72" r="2.2" fill="#3B2F8F"/>
+          <rect x="386" y="62" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="428" y="62" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <path d="M478 72 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#3B2F8F"/>
+          <path d="M228 72 L326 108" fill="none"/>
+          <g transform="translate(40 94) scale(0.4)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M72 108 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#3B2F8F"/>
+          <rect x="94" y="98" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="136" y="98" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="180" y="96" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="187" cy="108" r="2.2" fill="#3B2F8F"/>
+          <circle cx="193" cy="108" r="2.2" fill="#3B2F8F"/>
+          <circle cx="199" cy="108" r="2.2" fill="#3B2F8F"/>
+          <rect x="330" y="96" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="337" cy="108" r="2.2" fill="#3B2F8F"/>
+          <rect x="386" y="98" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="428" y="98" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <path d="M478 108 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M228 108 L326 216" fill="none"/>
+          <g transform="translate(40 130) scale(0.4)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M72 144 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#3B2F8F"/>
+          <rect x="94" y="134" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="136" y="134" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="180" y="132" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="187" cy="144" r="2.2" fill="#3B2F8F"/>
+          <circle cx="193" cy="144" r="2.2" fill="#3B2F8F"/>
+          <rect x="330" y="132" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="337" cy="144" r="2.2" fill="#3B2F8F"/>
+          <circle cx="343" cy="144" r="2.2" fill="#3B2F8F"/>
+          <circle cx="349" cy="144" r="2.2" fill="#3B2F8F"/>
+          <circle cx="355" cy="144" r="2.2" fill="#3B2F8F"/>
+          <circle cx="361" cy="144" r="2.2" fill="#3B2F8F"/>
+          <circle cx="367" cy="144" r="2.2" fill="#3B2F8F"/>
+          <rect x="386" y="134" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="428" y="134" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <path d="M478 144 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#3B2F8F"/>
+          <path d="M228 144 L326 180" fill="none"/>
+          <g transform="translate(40 166) scale(0.4)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M72 180 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <rect x="94" y="170" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="136" y="170" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="180" y="168" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="187" cy="180" r="2.2" fill="#3B2F8F"/>
+          <circle cx="193" cy="180" r="2.2" fill="#3B2F8F"/>
+          <circle cx="199" cy="180" r="2.2" fill="#3B2F8F"/>
+          <circle cx="205" cy="180" r="2.2" fill="#3B2F8F"/>
+          <circle cx="211" cy="180" r="2.2" fill="#3B2F8F"/>
+          <rect x="330" y="168" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="337" cy="180" r="2.2" fill="#3B2F8F"/>
+          <circle cx="343" cy="180" r="2.2" fill="#3B2F8F"/>
+          <rect x="386" y="170" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="428" y="170" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <path d="M478 180 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M228 180 L326 72" fill="none"/>
+          <g transform="translate(40 202) scale(0.4)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M72 216 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#3B2F8F"/>
+          <rect x="94" y="206" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="136" y="206" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="180" y="204" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="187" cy="216" r="2.2" fill="#3B2F8F"/>
+          <circle cx="193" cy="216" r="2.2" fill="#3B2F8F"/>
+          <circle cx="199" cy="216" r="2.2" fill="#3B2F8F"/>
+          <circle cx="205" cy="216" r="2.2" fill="#3B2F8F"/>
+          <rect x="330" y="204" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="337" cy="216" r="2.2" fill="#3B2F8F"/>
+          <circle cx="343" cy="216" r="2.2" fill="#3B2F8F"/>
+          <circle cx="349" cy="216" r="2.2" fill="#3B2F8F"/>
+          <rect x="386" y="206" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="428" y="206" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <path d="M478 216 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#3B2F8F"/>
+          <path d="M228 216 L326 252" fill="none"/>
+          <g transform="translate(40 238) scale(0.4)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M72 252 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#3B2F8F"/>
+          <rect x="94" y="242" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="136" y="242" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="180" y="240" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="187" cy="252" r="2.2" fill="#3B2F8F"/>
+          <circle cx="193" cy="252" r="2.2" fill="#3B2F8F"/>
+          <circle cx="199" cy="252" r="2.2" fill="#3B2F8F"/>
+          <circle cx="205" cy="252" r="2.2" fill="#3B2F8F"/>
+          <circle cx="211" cy="252" r="2.2" fill="#3B2F8F"/>
+          <circle cx="217" cy="252" r="2.2" fill="#3B2F8F"/>
+          <rect x="330" y="240" width="44" height="24" rx="4" fill="#FDE9C4"/>
+          <circle cx="337" cy="252" r="2.2" fill="#3B2F8F"/>
+          <circle cx="343" cy="252" r="2.2" fill="#3B2F8F"/>
+          <circle cx="349" cy="252" r="2.2" fill="#3B2F8F"/>
+          <circle cx="355" cy="252" r="2.2" fill="#3B2F8F"/>
+          <rect x="386" y="242" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="428" y="242" width="36" height="20" rx="6" fill="#E1DEF7"/>
+          <path d="M478 252 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M228 252 L326 144" fill="none"/>
+          <rect x="560" y="86" width="250" height="22" rx="6" fill="#E1DEF7"/>
+          <rect x="560" y="150" width="150" height="22" rx="6" fill="#E1DEF7"/>
+          <rect x="716" y="150" width="94" height="22" rx="6" fill="#FDE9C4"/>
+        </g>
+        <text class="a2aA" x="40" y="40">BEFORE</text>
+        <text class="a2aA" x="330" y="40">AFTER ONE SHUFFLE</text>
+        <text class="a2aS" x="40" y="290">Each row is one person. Only the amber cards</text>
+        <text class="a2aS" x="40" y="306">change places. Dark dot: right decision. Red: wrong.</text>
+        <text class="a2aA" x="560" y="40">RIGHT DECISIONS, TOY NUMBERS</text>
+        <text class="a2aL" x="560" y="76">Before: 5 of 6</text>
+        <text class="a2aL" x="560" y="140">After shuffling one column: 3 of 6</text>
+        <text class="a2aB" x="716" y="196">The lost part is the</text>
+        <text class="a2aB" x="716" y="214">column's importance</text>
+        <text class="a2aS" x="560" y="252">Repeat the shuffle a few times</text>
+        <text class="a2aS" x="560" y="268">and average the loss.</text>
+        <text class="a2aN" x="40" y="332">A toy example with six made-up people, drawn for this figure. Not Corbel numbers.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - shuffle one column, and the accuracy it costs is its importance</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Where the idea comes from<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Breiman described the method in his 2001 paper on random forests. He wrote that "A forest of trees is impenetrable as far as simple interpretations of its mechanism go." His way in: after each tree is built, "the values of the mth variable in the out-of-bag examples are randomly permuted", which means shuffled, and the error is measured again. The same idea works on any model today. You only need to be able to score it.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>What the number means<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Accuracy</strong> here is the share of decisions that matched who repaid. Corbel's loan model gets 68.0% of its 2,000 applicants right. If shuffling one column brings that down by a few points, those points are the column's importance. The number is about this model on these applicants: how much the model leans on the column. It does not say the column causes repayment, or that the model is right to use it. Accuracy is one of several ways to score a model; the others are covered in <a href="https://phoebefu6.github.io/learn-model-evaluation-with-phoebe/">Model Evaluation</a>.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Shuffle more than once<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>One shuffle is one random draw, so the loss moves a little from draw to draw. Shuffle several times with fixed seeds and average; Corbel's exercise averages five fixed shuffles. A small value below zero means the shuffled column did slightly better by chance: read it as no importance. Use applicants the model was not trained on when you can.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>One forest, a thousand trees.</strong> Breiman's 2001 paper showed importance from "a single run of a forest with 1,000 trees and no test set". He used the examples each tree had not seen, called out-of-bag, so no separate test set was needed. The output was "the percent increase in misclassification rate as compared to the out-of-bag rate (with all variables intact)." That is the recipe in the exercise below: the error with the column intact, against the error with it shuffled.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers related columns</span>
+      <h2>Related columns split the credit</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Corbel's income and loan amount move together: people with higher incomes tend to borrow more (the correlation of their logarithms is 0.76). When two columns carry related information, the importance each one gets depends on what else is in the model. Importance describes this model. It does not describe the world.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two toy examples. Left: two thermometers in the same room, used to decide whether to switch the heating on. A model that reads both gives each a medium bar of importance. A model that reads thermometer A only gives it one long bar. Right: a shoe and a ruler. Will the shoe fit? A model that reads shoe size and foot length gives shoe size a long bar. A model that reads shoe size only gives it a short bar.">
+        <defs>
+          <filter id="a2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2bA { font: 700 11px Inter, sans-serif; fill: #2A2170; }
+          .a2bL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a2bN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a2bS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a2bSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="48" y="50" width="16" height="70" rx="8" fill="#FFFFFF"/>
+          <rect x="53" y="76" width="6" height="42" rx="6" fill="#3B2F8F"/>
+          <circle cx="56" cy="130" r="11" fill="#FDE9C4"/>
+          <rect x="90" y="50" width="16" height="70" rx="8" fill="#FFFFFF"/>
+          <rect x="95" y="76" width="6" height="42" rx="6" fill="#3B2F8F"/>
+          <circle cx="98" cy="130" r="11" fill="#E1DEF7"/>
+          <rect x="40" y="186" width="110" height="20" rx="6" fill="#FDE9C4"/>
+          <rect x="40" y="212" width="100" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="40" y="272" width="220" height="20" rx="6" fill="#FDE9C4"/>
+          <path d="M445 30 L445 300" fill="none" stroke-dasharray="6 5"/>
+          <path d="M474 90 L474 64 C474 58 480 56 486 60 L504 70 C518 76 544 76 558 82 C566 85 568 90 568 90 Z" fill="#E1DEF7"/>
+          <rect x="474" y="112" width="100" height="16" rx="3" fill="#FFFFFF"/>
+          <path d="M482 112 L482 117" fill="none"/>
+          <path d="M494 112 L494 120" fill="none"/>
+          <path d="M506 112 L506 117" fill="none"/>
+          <path d="M518 112 L518 120" fill="none"/>
+          <path d="M530 112 L530 117" fill="none"/>
+          <path d="M542 112 L542 120" fill="none"/>
+          <path d="M554 112 L554 117" fill="none"/>
+          <path d="M566 112 L566 120" fill="none"/>
+          <rect x="470" y="186" width="210" height="20" rx="6" fill="#FDE9C4"/>
+          <rect x="470" y="212" width="190" height="20" rx="6" fill="#E1DEF7"/>
+          <rect x="470" y="272" width="40" height="20" rx="6" fill="#FDE9C4"/>
+        </g>
+        <text class="a2bA" x="40" y="34">TWO THERMOMETERS, ONE ROOM</text>
+        <text class="a2bS" x="140" y="78">Both read the same air.</text>
+        <text class="a2bS" x="140" y="96">Question: switch the heating on?</text>
+        <text class="a2bL" x="40" y="176">Model that reads both</text>
+        <text class="a2bS" x="158" y="201">thermometer A</text>
+        <text class="a2bS" x="148" y="227">thermometer B</text>
+        <text class="a2bL" x="40" y="262">Model that reads A only</text>
+        <text class="a2bS" x="268" y="287">thermometer A</text>
+        <text class="a2bA" x="470" y="34">WILL THE SHOE FIT?</text>
+        <text class="a2bS" x="600" y="78">Shoe size only means</text>
+        <text class="a2bS" x="600" y="96">something next to foot length.</text>
+        <text class="a2bL" x="470" y="176">Model that reads both</text>
+        <text class="a2bS" x="688" y="201">shoe size</text>
+        <text class="a2bS" x="668" y="227">foot length</text>
+        <text class="a2bL" x="470" y="262">Model that reads shoe size only</text>
+        <text class="a2bS" x="518" y="287">shoe size</text>
+        <text class="a2bN" x="40" y="332">Toy examples, made up for this figure. Bar length: accuracy lost when the column is shuffled.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the same column can gain or lose importance when its partner leaves</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Two models, one set of applicants<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Corbel's data scientist rebuilt the loan model without income and called it Model B. The one in use is Model A. Model B is just as accurate: 68.0%, the same as Model A. Fisher, Rudin and Dominici wrote in 2019 that the important variables for one well-performing model "may be unimportant for another model." Their answer is to report a range over many models that fit equally well: "model class reliance (MCR) as the range of VI values across all well-performing model in a prespecified class." VI means variable importance. The exercise below compares Corbel's two models.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>A lean towards related columns<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Strobl and colleagues found in 2008 that importance measures in random forests "show a bias towards correlated predictor variables", partly from "the unconditional permutation scheme": shuffling one column freely, without regard to the columns it moves with. Their fix, <strong>conditional importance</strong>, shuffles a column only among applicants with similar values of its related columns. They report it "reflects the true impact of each predictor variable more reliably than the original marginal approach."</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Ask which model, then which columns<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Before you read a ranking, write down the pairs of columns that move together, and any related column that was left out of the model. If you can, rebuild the model without one column of a pair and compare the rankings at the same accuracy. Strobl and colleagues had warned in 2007 that built-in forest measures "are not reliable in situations where potential predictor variables vary in their scale of measurement or their number of categories."</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Reliance on race, without opening the model.</strong> Fisher, Rudin and Dominici applied model class reliance to criminal records from Broward County, used to predict reoffending, and asked how much well-performing models rely on sex and race. Their point: "MCR can be used to help inform VI for unknown, proprietary models." The idea is that if every model that fits the data well must rely on a column, a closed model that fits as well is likely to rely on it too.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers applicants who could not exist</span>
+      <h2>Shuffling makes applicants who could not exist</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Shuffling gives each person someone else's income while they keep their own loan. Because the two move together, some of those mixes are people no lender has seen: a large loan on a small income, or a tiny loan on a large one. The model still scores them, and their scores go into the importance.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A scatter of real Corbel applicants, income across and loan up, both on scales that double at each tick. The real applicants sit in a band between two dashed lines: a loan of 12% of income and a loan of 95% of income. Red dots are the same applicants after their income was shuffled: they land outside the band, where no real applicant is. On the right, two bars: 7.6% of rows are impossible after shuffling income, 8.2% after shuffling loan amount.">
+        <defs>
+          <filter id="a2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2cA { font: 700 11px Inter, sans-serif; fill: #2A2170; }
+          .a2cL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a2cN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a2cR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .a2cS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a2cSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M90 46 L90 290" fill="none"/>
+          <path d="M90 290 L516 290" fill="none"/>
+          <path d="M90 180.9 L388.5 60" fill="none" stroke-dasharray="6 5"/>
+          <path d="M179.8 290 L510 156.3" fill="none" stroke-dasharray="6 5"/>
+          <path d="M127.7 241.4 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M127.7 269.8 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M160.70000000000002 192.9 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M175.20000000000002 187.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M182.0 177.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M182.0 213.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M200.8 221.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M206.70000000000002 241.4 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M212.4 187.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M212.4 199.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M212.4 241.4 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M212.4 254.2 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M217.9 205.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M223.20000000000002 221.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M228.4 150.4 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M228.4 199.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M228.4 213.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M233.4 172.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M238.3 177.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M243.0 177.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M243.0 213.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M247.60000000000002 157.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M256.5 157.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M256.5 164.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M256.5 172.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M256.5 221.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M260.8 138.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M264.90000000000003 164.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M264.90000000000003 199.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M269.0 144.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M269.0 147.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M269.0 182.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M269.0 192.9 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M273.0 160.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M273.0 164.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M273.0 187.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M276.90000000000003 126.4 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M276.90000000000003 164.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M276.90000000000003 182.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M276.90000000000003 192.9 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M280.7 199.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M284.40000000000003 150.4 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M284.40000000000003 160.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M284.40000000000003 168.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M284.40000000000003 172.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M288.0 153.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M288.0 164.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M288.0 168.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M288.0 213.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M291.6 144.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M291.6 182.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M291.6 187.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M295.1 177.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M295.1 192.9 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M298.5 157.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M301.90000000000003 136.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M305.2 150.4 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M305.2 164.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M308.40000000000003 164.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M308.40000000000003 192.9 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M311.6 138.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M311.6 199.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M317.8 128.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M323.7 85.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M323.7 187.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M323.7 205.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M326.6 157.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M326.6 164.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M335.1 187.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M340.5 117.9 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M345.7 168.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M348.3 126.4 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M348.3 141.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M348.3 153.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M348.3 182.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M350.8 133.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M355.8 119.9 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M355.8 153.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M360.6 103.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M360.6 122.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M360.6 160.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M362.90000000000003 108.6 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M362.90000000000003 131.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M362.90000000000003 136.1 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M378.5 115.9 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M378.5 117.9 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M380.7 164.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M386.90000000000003 122.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M388.90000000000003 133.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M388.90000000000003 187.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M402.40000000000003 106.8 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M413.3 144.3 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M428.3 128.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M429.90000000000003 164.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M437.7 76.7 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M445.1 91.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M237.1 269.8 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M250.9 94.3 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M255.29999999999998 95.8 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M117.1 150.4 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M126.5 153.7 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M263.70000000000005 103.5 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M166.9 147.3 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M347.1 221.3 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M232.2 119.9 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M187.29999999999998 90.2 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M166.9 138.7 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M211.2 115.9 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M286.8 95.8 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M205.5 124.2 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M389.70000000000005 205.7 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M406.70000000000005 213.0 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <rect x="570" y="100" width="182" height="22" rx="6" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="570" y="162" width="197" height="22" rx="6" fill="#FEF2F2" stroke="#991B1B"/>
+          <path d="M572.8 272 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M571.6 294 a4.4 4.4 0 1 0 8.8 0 a4.4 4.4 0 1 0 -8.8 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+        </g>
+        <text class="a2cS" x="40" y="34">loan (k)</text>
+        <text class="a2cS" x="82" y="273.8" text-anchor="end">4</text>
+        <text class="a2cS" x="82" y="209.7" text-anchor="end">10</text>
+        <text class="a2cS" x="82" y="161.1" text-anchor="end">20</text>
+        <text class="a2cS" x="82" y="112.6" text-anchor="end">40</text>
+        <text class="a2cS" x="82" y="64.0" text-anchor="end">80</text>
+        <text class="a2cS" x="139.8" y="306" text-anchor="middle">20</text>
+        <text class="a2cS" x="259.7" y="306" text-anchor="middle">40</text>
+        <text class="a2cS" x="379.6" y="306" text-anchor="middle">80</text>
+        <text class="a2cS" x="499.5" y="306" text-anchor="middle">160</text>
+        <text class="a2cS" x="303" y="324" text-anchor="middle">income (k a year)</text>
+        <text class="a2cS" x="396" y="62">95% of income</text>
+        <text class="a2cS" x="452" y="192">12% of income</text>
+        <text class="a2cA" x="570" y="52">IMPOSSIBLE AFTER ONE SHUFFLE</text>
+        <text class="a2cL" x="570" y="90">Income shuffled</text>
+        <text class="a2cR" x="760" y="116">7.6%</text>
+        <text class="a2cL" x="570" y="152">Loan amount shuffled</text>
+        <text class="a2cR" x="775" y="178">8.2%</text>
+        <text class="a2cS" x="570" y="222">Share of the 2,000 shuffled rows with a</text>
+        <text class="a2cS" x="570" y="238">loan-to-income ratio no real applicant has.</text>
+        <text class="a2cS" x="588" y="276">a real applicant (one in 20 drawn)</text>
+        <text class="a2cS" x="588" y="298">after shuffling income, outside the band</text>
+        <text class="a2cN" x="40" y="350">Constructed Corbel numbers. The dashed lines are the lowest and highest loan-to-income ratios of real applicants.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a shuffle mixes columns that belong together, and the model scores the result</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The case against shuffling<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Hooker, Mentch and Zhou's 2021 paper "reviews and advocates against the use of permute-and-predict (PaP) methods". Shuffling one column of a related pair means "forcing the original model to extrapolate to regions where there is little to no data": to score people unlike anyone it learned from. They warn that these methods "can vastly over-emphasize correlated features in both variable importance measures and partial dependence plots." Session 4 meets the same problem in partial dependence.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>The other side<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Not everyone agrees the free shuffle is wrong. Janzing and colleagues argued in 2020, writing about Shapley values, that "unconditional rather than conditional expectations provide the right notion of dropping features": to learn what a model does with one column, change only that column. Strobl's conditional shuffle keeps the mixes realistic but answers a different question. Both positions are held by serious researchers, and the argument is not settled. Say which kind you computed.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Count the impossible rows<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>For a model you know, pick a related pair. Write what real looks like: in Corbel's data, every applicant's loan is between 12% and 95% of their income. Shuffle one column of the pair, and count the rows that fall outside. If the share is large, print it next to the importance, so the reader knows how much of the number comes from people who could not exist.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Two requests back.</strong> A constructed Corbel model validator received an importance chart with no notes. Their reply asked for two things: for income and for loan amount, the share of shuffled rows that no real applicant could have; and the same chart for Model B, built without income. Neither request needs new software, and both change how the chart is read. The exercise below answers them.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Shuffle and re-rank</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Shuffle each of Corbel's six columns in the exercise, first under Model A, then under Model B, which was built without income. Compare the two rankings, answer four questions, then plan an importance check for a model you know. The output is an importance check: the ranking, the related columns, and what it was compared with.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps: rank the columns under Model A, switch to Model B and compare, answer four questions, plan an importance check.">
+        <defs>
+          <filter id="a2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="10" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2dB { font: 800 12px Inter, sans-serif; fill: #92400E; }
+          .a2dL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a2dN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a2dS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a2dSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="44" width="96" height="14" rx="6" fill="#E1DEF7"/>
+          <rect x="40" y="64" width="76" height="14" rx="6" fill="#E1DEF7"/>
+          <rect x="40" y="84" width="56" height="14" rx="6" fill="#FDE9C4"/>
+          <rect x="40" y="104" width="30" height="14" rx="6" fill="#E1DEF7"/>
+          <path d="M150 80 L192 80" marker-end="url(#a2dAr)"/>
+          <rect x="206" y="44" width="60" height="14" rx="6" fill="#E1DEF7"/>
+          <rect x="206" y="64" width="44" height="14" rx="6" fill="#FDE9C4"/>
+          <rect x="282" y="44" width="56" height="14" rx="6" fill="#E1DEF7"/>
+          <rect x="282" y="64" width="12" height="14" rx="6" fill="#FDE9C4"/>
+          <path d="M352 80 L394 80" marker-end="url(#a2dAr)"/>
+          <rect x="408" y="40" width="64" height="18" fill="#E3E1F3"/><rect x="408" y="58" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="440" y="58" width="32" height="18" fill="#FDE9C4" stroke-width="1.2"/><rect x="408" y="76" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="440" y="76" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="408" y="94" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="440" y="94" width="32" height="18" fill="#FDE9C4" stroke-width="1.2"/><rect x="408" y="112" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="440" y="112" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="408" y="40" width="64" height="90" fill="none"/>
+          <path d="M484 80 L526 80" marker-end="url(#a2dAr)"/>
+          <path d="M542 34 L592 34 L608 50 L608 118 L542 118 Z" fill="#FDE9C4"/><path d="M592 34 L592 50 L608 50"/><path d="M554 64 L596 64" stroke="#4A4766" stroke-width="1.4"/><path d="M554 77 L582 77" stroke="#4A4766" stroke-width="1.4"/><path d="M554 90 L596 90" stroke="#4A4766" stroke-width="1.4"/><path d="M554 103 L582 103" stroke="#4A4766" stroke-width="1.4"/>
+        </g>
+        <text class="a2dB" x="88" y="156" text-anchor="middle">Rank under A</text>
+        <text class="a2dS" x="88" y="174" text-anchor="middle">6 min</text>
+        <text class="a2dL" x="272" y="156" text-anchor="middle">Switch to B</text>
+        <text class="a2dS" x="272" y="174" text-anchor="middle">6 min</text>
+        <text class="a2dL" x="440" y="156" text-anchor="middle">Four questions</text>
+        <text class="a2dS" x="440" y="174" text-anchor="middle">4 min</text>
+        <text class="a2dL" x="575" y="156" text-anchor="middle">Plan a check</text>
+        <text class="a2dS" x="575" y="174" text-anchor="middle">6 min</text>
+        <text class="a2dN" x="30" y="222">A ranking without the model it came from and the columns left out is half a ranking.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - rank, compare, check, plan</figcaption>
+    </figure>
+
+    <div id="xai-bench" data-mode="importance"></div>
+    <noscript><p>The exercise needs JavaScript. The figures above show its main result.</p></noscript>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Rank under Model A.</strong> Six minutes. In the exercise, press <em>Model A (in use)</em>. Write the six columns in the order the chart shows, with the points each one costs when shuffled. Note the accuracy above the chart.</p>
+        <div class="prompt-box good"><span class="label">★ Model A's ranking, after you have tried</span>Accuracy 68.0%
+Missed payments    6.32
+Debt ratio         4.66
+Loan amount        4.43
+Income             2.13
+Credit history     0.35
+Years at address   0.16</div>
+      </div>
+      <div class="step">
+        <p><strong>Switch to Model B.</strong> Six minutes. Press <em>Model B (built without income)</em>. Write the new points next to the old ones. Then, under <em>Look closer at</em>, press <em>Income</em> and then <em>Loan amount</em>, and read the line under the chart about impossible applicants.</p>
+        <div class="prompt-box good"><span class="label">★ The two rankings side by side, after you have tried</span>                  A      B
+Accuracy        68.0%  68.0%
+Missed payments  6.32   6.03
+Debt ratio       4.66   5.01
+Loan amount      4.43   0.55
+Income           2.13   0.00
+Credit history   0.35   0.22
+Years at address 0.16  -0.35
+
+Same accuracy. Loan amount lost 88% of
+its importance when income left. In
+Model A a loan counts as large or small
+next to the income; alone it says less.
+Below zero: chance, read it as none.</div>
+      </div>
+      <div class="step">
+        <p><strong>Four questions.</strong> Four minutes. Answer the four questions under the exercise from what it shows. Then press <em>Check my answers</em>.</p>
+        <div class="prompt-box good"><span class="label">★ The answers, after you have tried</span>1 Missed payments
+2 Loan amount
+3 It falls by more than half
+  (4.43 to 0.55 points)
+4 88.8%  (same accuracy, yet the two
+         models disagree on 11.2% of
+         applicants)</div>
+      </div>
+      <div class="step">
+        <p><strong>Plan an importance check.</strong> Six minutes. Open <code>corbel-applicants.csv</code> from <a href="https://github.com/phoebefu6/learn-explainable-ai-with-phoebe/tree/main/starter">the starter</a>, or use paper, and find the two columns that move together. Then pick a model you know at work. Write: its columns, the pairs that move together, what you would compare (the model as built, and the model rebuilt without one column of a pair), and how you would count impossible rows. Ask a partner which pair they would test first.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">A ranking with nothing next to it</span>Importance check, Model B
+Ranking: as in the chart
+Related columns: not checked
+Compared with: nothing
+Conclusion: income costs nothing when
+shuffled, so income does not matter
+for repayment.
+
+What did the chart actually measure?</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li>Find an importance chart for a model you know. Write down how it was computed: by shuffling, or by a measure built into the model.</li>
+      <li>List the columns in that model that move together, and any related column that was left out.</li>
+      <li>If you can, rebuild the model without one column of a related pair and compare the two rankings at the same accuracy.</li>
+      <li>Read the abstract of Hooker, Mentch and Zhou, 2021, and its title, which names what they want instead.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Shuffling one column costs your model almost no accuracy. What can you safely say?</p>
+      <button class="qopt" type="button">A · The column has nothing to do with the outcome</button>
+      <button class="qopt" type="button">B · The column can be dropped from every model</button>
+      <button class="qopt" type="button">C · This model, with its other columns, does not lean on it</button>
+      <button class="qopt" type="button">D · The column must be a proxy for another one</button>
+      <p class="qwhy">Importance by shuffling describes one model. A related column may be carrying the same signal, and another model could rely on this one heavily.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Two models are equally accurate but rank the same column very differently. Which ranking is right?</p>
+      <button class="qopt" type="button">A · Both: each describes its own model, not the world</button>
+      <button class="qopt" type="button">B · The one that has more columns</button>
+      <button class="qopt" type="button">C · The one that was built first</button>
+      <button class="qopt" type="button">D · Neither: a ranking cannot change between models</button>
+      <p class="qwhy">Fisher, Rudin and Dominici's point: a column important for one well-performing model may be unimportant for another. Report which model the ranking belongs to.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Income and loan amount move together. What happens when you shuffle income on its own?</p>
+      <button class="qopt" type="button">A · Loan amount is shuffled along with it</button>
+      <button class="qopt" type="button">B · The model refuses to score the new rows</button>
+      <button class="qopt" type="button">C · Accuracy can only go up</button>
+      <button class="qopt" type="button">D · Some rows pair a loan with an income no real applicant has, and the model scores them</button>
+      <p class="qwhy">A free shuffle breaks the link between related columns. The model is asked about people unlike anyone it learned from, and those scores go into the importance.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Importance by shuffling; the forest is impenetrable</span><span class="note">Breiman L, Random Forests, Machine Learning 45(1), 2001 (quotes from the January 2001 author preprint). Read 19 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Built-in forest measures not reliable with differing scales or categories</span><span class="note">Strobl C et al., BMC Bioinformatics 8:25, 2007 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">A bias towards correlated predictors; conditional importance</span><span class="note">Strobl C et al., BMC Bioinformatics 9:307, 2008 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Important for one model, unimportant for another; model class reliance</span><span class="note">Fisher A, Rudin C, Dominici F, Journal of Machine Learning Research 20(177), 2019 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Permute-and-predict forces extrapolation</span><span class="note">Hooker G, Mentch L, Zhou S, Statistics and Computing 31(6), 2021 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Unconditional expectations as the right way to drop features</span><span class="note">Janzing D, Minorics L, Bloebaum P, AISTATS 2020 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every accuracy, importance and impossible share in the exercise</span><span class="note">Calculated in the page from the constructed applicants; a separate Python program gives the same results</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Corbel Credit, its applicants, its two models and its team</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Importance by shuffling</b><span>Accuracy lost when one column is shuffled.</span></div>
+      <div class="cheat-item"><b>Global</b><span>About the model, across everyone.</span></div>
+      <div class="cheat-item"><b>This model</b><span>Not the world, and not a cause.</span></div>
+      <div class="cheat-item"><b>Related columns</b><span>They share credit, or matter as a pair.</span></div>
+      <div class="cheat-item"><b>Impossible rows</b><span>Count them; print the share.</span></div>
+      <div class="cheat-item"><b>Compare</b><span>Rebuild without one column, same accuracy.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Importance ranks columns for the whole model. Session 3 explains one decision at a time with Shapley values, and meets related columns and impossible applicants again from a different side.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 2 of 6 · learn-explainable-ai-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a1-who-is-asking.html">← Prev: Who is asking, and what for</a> &nbsp;·&nbsp; <a href="a3-shap-computed-exactly.html">Next: SHAP, computed exactly →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/model-data.js?v=1"></script>
+<script src="../assets/model-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

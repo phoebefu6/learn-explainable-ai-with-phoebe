@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 4 of 6. Partial dependence shows how a model&#x27;s average score moves as one column slides across its range. Learn the recipe, see how individual curves show groups that the average hides, and count the impossible applicants behind the line.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Partial dependence and the averages that hide - learn explainable AI with phoebe">
+<meta property="og:description" content="Session 4 of 6. Partial dependence shows how a model&#x27;s average score moves as one column slides across its range. Learn the recipe, see how individual curves show groups that the average hides, and count the impossible applicants behind the line.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/courses/a4-partial-dependence.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Partial dependence and the averages that hide - learn explainable AI with phoebe">
+<meta name="twitter:description" content="Session 4 of 6. Partial dependence shows how a model&#x27;s average score moves as one column slides across its range. Learn the recipe, see how individual curves show groups that the average hides, and count the impossible applicants behind the line.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 4 · Partial dependence and the averages that hide - learn explainable AI with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-explainable-ai-with-phoebe</a> / Session 4 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Explainable AI · Session 4 of 6</div>
+    <h1>Partial dependence and the <span class="accent">averages that hide</span></h1>
+    <p class="sub">Session 2 asked which columns matter. This session asks how they matter: as income goes up, what happens to the score? The usual picture is one smooth average line. It is easy to read and easy to misread. An average of people who go different ways can describe none of them, and some of the points behind it are people who could not exist.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Advanced-practical</span>
+      <span class="chip audience">Analysts, data scientists, risk and compliance reviewers, product owners</span>
+      <span class="chip audience">No code: the exercise runs in the page</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1.6">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Partial dependence, the individual curves under it, and points no applicant could have</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: Partial dependence against the individual curves</span>
+      <span class="a4" style="flex:1.6">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where this session sits</h2>
+    </div>
+    <p class="lede">Session 3 explained one decision. This session goes back to the whole model, the global question, and asks how the score moves with one column. The example is <strong>Corbel Credit, a constructed small lender</strong>; its applicants and its model are made up for teaching. The papers quoted are real and were read on 19 December 2026. <strong>Partial dependence</strong> is the average score as one column is set to each value for everyone. An <strong>individual curve</strong> is the same thing for one applicant.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">🔍 Every diagram zooms</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with.</strong> You leave with a partial dependence check you can run on a model you know: the average line, the individual curves under it, the groups you split by, and the share of points no real person could have.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers partial dependence</span>
+      <h2>Set everyone to one value, then average</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Take 200 of Corbel's applicants. Give every one of them an income of 20k, keep everything else as it is, score them all and average. Do it again at 25k, at 30k, and so on up to 140k. Join the averages and you have the partial dependence of the score on income.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: six applicants, each given the same amber income card, each with their own score bar; the scores are averaged into one amber dot. An arrow carries the dot to one point on a line chart. Right: the average score of 200 Corbel applicants as everyone&#x27;s income is set from 20k to 140k. It rises from 43.1 to 83.0 and crosses the approval line at 60 between 40k and 45k.">
+        <defs>
+          <filter id="a4aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4aA { font: 700 11px Inter, sans-serif; fill: #2A2170; }
+          .a4aL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a4aN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a4aS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a4aSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(40 40) scale(0.55)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <rect x="40" y="84" width="24" height="12" rx="6" fill="#FDE9C4"/>
+          <rect x="46" y="112" width="12" height="40" rx="6" fill="#E1DEF7"/>
+          <g transform="translate(80 40) scale(0.55)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <rect x="80" y="84" width="24" height="12" rx="6" fill="#FDE9C4"/>
+          <rect x="86" y="130" width="12" height="22" rx="6" fill="#E1DEF7"/>
+          <g transform="translate(120 40) scale(0.55)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <rect x="120" y="84" width="24" height="12" rx="6" fill="#FDE9C4"/>
+          <rect x="126" y="102" width="12" height="50" rx="6" fill="#E1DEF7"/>
+          <g transform="translate(160 40) scale(0.55)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <rect x="160" y="84" width="24" height="12" rx="6" fill="#FDE9C4"/>
+          <rect x="166" y="122" width="12" height="30" rx="6" fill="#E1DEF7"/>
+          <g transform="translate(200 40) scale(0.55)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <rect x="200" y="84" width="24" height="12" rx="6" fill="#FDE9C4"/>
+          <rect x="206" y="108" width="12" height="44" rx="6" fill="#E1DEF7"/>
+          <g transform="translate(240 40) scale(0.55)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <rect x="240" y="84" width="24" height="12" rx="6" fill="#FDE9C4"/>
+          <rect x="246" y="134" width="12" height="18" rx="6" fill="#E1DEF7"/>
+          <path d="M276 124 L304 116" marker-end="url(#a4aAr)"/>
+          <circle cx="316" cy="112" r="9" fill="#FDE9C4"/>
+          <path d="M330 110 L568 143" marker-end="url(#a4aAr)"/>
+          <path d="M450 76 L450 300" fill="none"/>
+          <path d="M450 300 L840 300" fill="none"/>
+          <path d="M450 168 L834 168" fill="none" stroke-dasharray="6 5"/>
+          <path d="M450.0 205.2 L466.0 194.4 L482.0 185.4 L498.0 178.1 L514.0 171.7 L530.0 161.4 L546.0 156.6 L562.0 152.2 L578.0 148.4 L594.0 144.9 L610.0 141.8 L626.0 139.0 L642.0 136.5 L658.0 134.1 L674.0 131.9 L690.0 129.9 L706.0 128.2 L722.0 126.4 L738.0 124.9 L754.0 123.6 L770.0 122.0 L786.0 120.7 L802.0 119.6 L818.0 118.5 L834.0 117.4" fill="none" stroke="#4A3FB5" stroke-width="3.5"/>
+          <circle cx="578" cy="148.4" r="6" fill="#FDE9C4"/>
+        </g>
+        <text class="a4aA" x="40" y="30">THE RECIPE, FOR ONE VALUE</text>
+        <text class="a4aS" x="316" y="140" text-anchor="middle">average</text>
+        <text class="a4aL" x="40" y="186">1. Give all 200 the same income, say 60k</text>
+        <text class="a4aL" x="40" y="204">2. Score every one of them</text>
+        <text class="a4aL" x="40" y="222">3. Average: one point on the line</text>
+        <text class="a4aL" x="40" y="240">4. Repeat for each income, 20k to 140k</text>
+        <text class="a4aS" x="40" y="274">Amber cards: the one column changed.</text>
+        <text class="a4aS" x="40" y="290">Bars under each person: their own score.</text>
+        <text class="a4aA" x="450" y="30">INCOME, AVERAGE OF 200 APPLICANTS</text>
+        <text class="a4aS" x="442" y="304" text-anchor="end">0</text>
+        <text class="a4aS" x="442" y="84" text-anchor="end">100</text>
+        <text class="a4aS" x="834" y="186" text-anchor="end">approve at 60</text>
+        <text class="a4aS" x="458" y="226">43.1</text>
+        <text class="a4aS" x="834" y="106" text-anchor="end">83.0</text>
+        <text class="a4aS" x="450" y="318" text-anchor="middle">20k</text>
+        <text class="a4aS" x="578" y="318" text-anchor="middle">60k</text>
+        <text class="a4aS" x="706" y="318" text-anchor="middle">100k</text>
+        <text class="a4aS" x="834" y="318" text-anchor="middle">140k</text>
+        <text class="a4aS" x="642" y="338" text-anchor="middle">income given to everyone (k a year)</text>
+        <text class="a4aN" x="40" y="338">Constructed Corbel numbers.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - set everyone to one value, score, average, repeat</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Reading the line<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>For Corbel's model, the average score rises from 43.1 when everyone is given 20k to 83.0 when everyone is given 140k. The line says: across these 200 applicants, the model gives higher scores for higher income, on average. It is a <strong>global</strong> picture, about the model. It is not a promise about any one applicant, and it is not a cause. It describes the model, not the world.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>The word to notice is average<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Goldstein and colleagues described these plots in 2015 as helping "visualize the average partial relationship between the predicted response and one or more features." Each point hides 200 scores. When those 200 scores move the same way, the average is a fair summary. When they move different ways, it is not, and nothing on the plot warns you. Part 2 opens the average up.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Pick the range from the data<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Slide the column only over values real applicants have. Corbel's exercise uses income from 20k to 140k, debt ratio from 6% to 69% and loan amount from 2k to 80k. Beyond the edges of the data the model is guessing. Part 3 shows that even inside the edges, some of the points are not real.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Tools came with the model.</strong> Friedman's 2001 paper introduced gradient boosting, and with it ways to read the result. Its abstract says: "Special enhancements are derived for the particular case where the individual additive components are regression trees, and tools for interpreting such "TreeBoost" models are presented." Partial dependence plots are usually traced to this paper. Reading the model was part of the method from the start, not an extra added later.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers individual curves</span>
+      <h2>The average can describe no one</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Draw one line per applicant instead of one average: set that applicant to each value, score, and join the points. That is an individual curve. When groups of applicants go different ways, the average can sit between them and match none.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A toy example in two charts. Left: one flat average line of sales against temperature, which suggests temperature does not matter. Right: the same average with the individual lines under it. Four ice-cream stalls sell more as it warms; four soup stalls sell less. The flat average matches neither group.">
+        <defs>
+          <filter id="a4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="10" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4bA { font: 700 11px Inter, sans-serif; fill: #2A2170; }
+          .a4bB { font: 800 12px Inter, sans-serif; fill: #92400E; }
+          .a4bI { font: 400 11px Inter, sans-serif; fill: #1B1838; }
+          .a4bL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a4bN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a4bS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a4bSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 58 L60 220" fill="none"/>
+          <path d="M60 220 L380 220" fill="none"/>
+          <path d="M60 145 L380 145.6" fill="none" stroke="#1B1838" stroke-width="4"/>
+          <path d="M470 58 L470 220" fill="none"/>
+          <path d="M470 220 L770 220" fill="none"/>
+          <path d="M470 195 L770 95" fill="none" stroke="#92400E" stroke-width="1.8"/>
+          <path d="M470 205 L770 80" fill="none" stroke="#92400E" stroke-width="1.8"/>
+          <path d="M470 185 L770 105" fill="none" stroke="#92400E" stroke-width="1.8"/>
+          <path d="M470 210 L770 90" fill="none" stroke="#92400E" stroke-width="1.8"/>
+          <path d="M470 95 L770 195" fill="none" stroke="#4A3FB5" stroke-width="1.8"/>
+          <path d="M470 85 L770 210" fill="none" stroke="#4A3FB5" stroke-width="1.8"/>
+          <path d="M470 105 L770 190" fill="none" stroke="#4A3FB5" stroke-width="1.8"/>
+          <path d="M470 80 L770 200" fill="none" stroke="#4A3FB5" stroke-width="1.8"/>
+          <path d="M470 145 L770 145.6" fill="none" stroke="#1B1838" stroke-width="4"/>
+          <path d="M474 260 L494 260 L484 290 Z" fill="#FDE9C4"/>
+          <path d="M475 254 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z" fill="#C9C5E8"/>
+          <path d="M470 310 L500 310 Q500 328 485 328 Q470 328 470 310 Z" fill="#E1DEF7"/>
+          <path d="M479 305 Q475 300 479 296" fill="none"/>
+          <path d="M489 305 Q485 300 489 296" fill="none"/>
+        </g>
+        <text class="a4bA" x="60" y="30">AVERAGE ONLY</text>
+        <text class="a4bS" x="60" y="50">sales</text>
+        <text class="a4bS" x="220.0" y="238" text-anchor="middle">temperature</text>
+        <text class="a4bB" x="60" y="270">The average is flat.</text>
+        <text class="a4bS" x="60" y="288">Temperature seems not to matter.</text>
+        <text class="a4bA" x="470" y="30">AVERAGE AND EVERY STALL</text>
+        <text class="a4bS" x="470" y="50">sales</text>
+        <text class="a4bS" x="620.0" y="238" text-anchor="middle">temperature</text>
+        <text class="a4bB" x="778" y="96">ice cream</text>
+        <text class="a4bL" x="778" y="149">average</text>
+        <text class="a4bI" x="778" y="206">soup</text>
+        <text class="a4bS" x="508" y="276">ice-cream stalls: sell more as it warms</text>
+        <text class="a4bS" x="508" y="322">soup stalls: sell less as it warms</text>
+        <text class="a4bN" x="60" y="342">A toy example, made up for this figure. Not Corbel numbers.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a flat average can hide two groups going opposite ways</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Individual curves<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Goldstein and colleagues proposed plots of individual conditional expectation, ICE for short, our individual curves. In their words, they "refine the partial dependence plot by graphing the functional relationship between the predicted response and the feature for individual observations." They explain why: "In the presence of substantial interaction effects, the partial response relationship can be heterogeneous. Thus, an average curve, such as the PDP, can obfuscate the complexity of the modeled relationship." An <strong>interaction</strong> means one column's effect depends on another. To obfuscate is to hide.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Corbel's model has a rule like this<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Corbel's Model A has one rule that applies only to applicants with income under 45k, so it treats them differently from everyone else. 76 of the 200 applicants in the plot are under 45k. In the exercise, the individual curves of those 76 are drawn in amber. Before you read any average line in the exercise, look at the curves under it and see whether the amber ones go their own way.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Split by a column you suspect<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Forty lines are easy to read; two hundred are not. Once the individual curves suggest groups, split the average by the column that seems to separate them and draw one line per group. Say how many applicants are in each group, so a reader can judge whether a small group's line is worth trusting.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>One sentence under the chart.</strong> A constructed Corbel credit risk lead put the average debt ratio line into a board pack with one sentence under it: higher debt, lower score. True on average. Before the pack went out, the model validator asked for the same chart with the individual curves, coloured by income under 45k, and a count of each group. The exercise below draws that chart.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers points no applicant could have</span>
+      <h2>Points no applicant could have</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Setting everyone to one income keeps each applicant's own loan. A person with a 6k loan set to 140k income, or one with a 30k loan set to 20k, is not someone Corbel has seen. The model still scores them, and the average includes them. On Corbel's income line, 20.0% of the points are applicants who could not exist.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two constructed applicants, each set to the 25 incomes on the income line, from 20k to 140k. Applicant 1097 has income 28k and a 6k loan: at 55k income and above, the loan is under 12% of income, which no real applicant has, so 18 of 25 points are red. Applicant 1879 has income 51k and a 30k loan: at 20k to 30k income, the loan is above 95% of income, so 3 of 25 points are red.">
+        <defs>
+          <filter id="a4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4cA { font: 700 11px Inter, sans-serif; fill: #2A2170; }
+          .a4cB { font: 800 12px Inter, sans-serif; fill: #92400E; }
+          .a4cN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a4cR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .a4cS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a4cSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(40 56) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M295 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M315 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M335 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M355 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M375 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M395 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M415 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M435 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M455 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M475 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M495 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M515 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M535 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M555 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M575 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M595 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M615 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M635 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M655 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M675 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M695 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M715 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M735 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M755 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M775 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <g transform="translate(40 132) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <path d="M295 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M315 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M335 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+          <path d="M355 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M375 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M395 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M415 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M435 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M455 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M475 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M495 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M515 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M535 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M555 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M575 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M595 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M615 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M635 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M655 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M675 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M695 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M715 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M735 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M755 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M775 156 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#C9C5E8" stroke="#4A3FB5"/>
+          <path d="M294 190 L786 190" fill="none"/>
+          <path d="M301 252 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" fill="#FCA5A5" stroke="#991B1B"/>
+        </g>
+        <text class="a4cA" x="40" y="30">TWO APPLICANTS, EACH SET TO THE 25 INCOMES ON THE LINE</text>
+        <text class="a4cB" x="96" y="74">Applicant 1097</text>
+        <text class="a4cS" x="96" y="92">income 28k, loan 6k</text>
+        <text class="a4cR" x="796" y="84">18 of 25</text>
+        <text class="a4cB" x="96" y="150">Applicant 1879</text>
+        <text class="a4cS" x="96" y="168">income 51k, loan 30k</text>
+        <text class="a4cR" x="796" y="160">3 of 25</text>
+        <text class="a4cS" x="300" y="208" text-anchor="middle">20k</text>
+        <text class="a4cS" x="460" y="208" text-anchor="middle">60k</text>
+        <text class="a4cS" x="620" y="208" text-anchor="middle">100k</text>
+        <text class="a4cS" x="780" y="208" text-anchor="middle">140k</text>
+        <text class="a4cS" x="540" y="226" text-anchor="middle">income given to this applicant (k a year)</text>
+        <text class="a4cS" x="318" y="256">a loan below 12% or above 95% of income: no real Corbel applicant has one</text>
+        <text class="a4cN" x="40" y="290">Constructed Corbel applicants. Across all 200 applicants and 25 incomes, 20.0% of the points are red.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the line is partly built from people who could not exist</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The pitfall, in the authors' words<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Apley and Zhu wrote in 2020 that "PD plots involve a serious pitfall if the predictor variables are far from independent". The plots "require extrapolation of the response at predictor values that are far outside the multivariate envelope of the training data, which can render the PD plots unreliable." The multivariate envelope is the region where real combinations of columns lie. Their alternative, accumulated local effects (ALE) plots, "do not require this unreliable extrapolation with correlated predictors."</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>The other side<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Hooker, Mentch and Zhou warned in 2021 that shuffle-style methods "can vastly over-emphasize correlated features in both variable importance measures and partial dependence plots." Janzing and colleagues argued in 2020, writing about Shapley values, that "unconditional rather than conditional expectations provide the right notion of dropping features": to learn what a model does with one column, change only that column, as partial dependence does. And Apley and Zhu found the simple fix, plotting only real combinations, can "produce substantially biased and misleading results when the predictors are dependent". The argument is not settled. Say which plot you drew.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Count, then report<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>For each partial dependence plot you ship, count the points whose combination of columns no real applicant has, and print the share under the chart. Corbel's rule for real is a loan between 12% and 95% of income. If you need a second plot, Apley and Zhu note that ALE plots are "far less computationally expensive than PD plots."</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>A second plot, with code.</strong> Apley and Zhu published their method in 2020 with an R package, ALEPlot. A constructed Corbel data scientist's plan for the income line: draw partial dependence and ALE side by side, print the share of impossible points under the first, and explain in one sentence any place where the two disagree.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Partial dependence against the individual curves</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Read three average lines in the exercise, open the individual curves under one of them, split it by income under 45k, and count the impossible points on each. Then plan the same check for a model you know. The output is a partial dependence check: the line, the curves, the groups and the share of impossible points.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps: read the average lines, add the individual curves and split them, answer four questions, write a check for your own model.">
+        <defs>
+          <filter id="a4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4dB { font: 800 12px Inter, sans-serif; fill: #92400E; }
+          .a4dL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a4dN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a4dS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a4dSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M40 40 L40 118" fill="none"/>
+          <path d="M40 118 L140 118" fill="none"/>
+          <path d="M44 104 C70 96 96 74 136 60" fill="none" stroke="#4A3FB5" stroke-width="3"/>
+          <path d="M156 80 L198 80" marker-end="url(#a4dAr)"/>
+          <path d="M212 40 L212 118" fill="none"/>
+          <path d="M212 118 L312 118" fill="none"/>
+          <path d="M216 60 L308 112" fill="none" stroke="#92400E" stroke-width="1.6"/>
+          <path d="M216 54 L308 106" fill="none" stroke="#92400E" stroke-width="1.6"/>
+          <path d="M216 66 L308 84" fill="none" stroke="#4A3FB5" stroke-width="1.6"/>
+          <path d="M216 72 L308 90" fill="none" stroke="#4A3FB5" stroke-width="1.6"/>
+          <path d="M328 80 L370 80" marker-end="url(#a4dAr)"/>
+          <rect x="384" y="40" width="64" height="18" fill="#E3E1F3"/><rect x="384" y="58" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="416" y="58" width="32" height="18" fill="#FDE9C4" stroke-width="1.2"/><rect x="384" y="76" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="416" y="76" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="384" y="94" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="416" y="94" width="32" height="18" fill="#FDE9C4" stroke-width="1.2"/><rect x="384" y="112" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="416" y="112" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="384" y="40" width="64" height="90" fill="none"/>
+          <path d="M460 80 L502 80" marker-end="url(#a4dAr)"/>
+          <path d="M518 34 L568 34 L584 50 L584 118 L518 118 Z" fill="#FDE9C4"/><path d="M568 34 L568 50 L584 50"/><path d="M530 64 L572 64" stroke="#4A4766" stroke-width="1.4"/><path d="M530 77 L558 77" stroke="#4A4766" stroke-width="1.4"/><path d="M530 90 L572 90" stroke="#4A4766" stroke-width="1.4"/><path d="M530 103 L558 103" stroke="#4A4766" stroke-width="1.4"/>
+        </g>
+        <text class="a4dB" x="90" y="156" text-anchor="middle">Read the average</text>
+        <text class="a4dS" x="90" y="174" text-anchor="middle">6 min</text>
+        <text class="a4dL" x="262" y="156" text-anchor="middle">Open it up</text>
+        <text class="a4dS" x="262" y="174" text-anchor="middle">6 min</text>
+        <text class="a4dL" x="416" y="156" text-anchor="middle">Four questions</text>
+        <text class="a4dS" x="416" y="174" text-anchor="middle">4 min</text>
+        <text class="a4dL" x="551" y="156" text-anchor="middle">Your check</text>
+        <text class="a4dS" x="551" y="174" text-anchor="middle">6 min</text>
+        <text class="a4dN" x="30" y="222">Never ship an average line you have not opened up.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - average, open it up, check it, write it down</figcaption>
+    </figure>
+
+    <div id="xai-bench" data-mode="pdp"></div>
+    <noscript><p>The exercise needs JavaScript. The figures above show its main result.</p></noscript>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Read the average.</strong> Six minutes. In the exercise, press <em>Income</em> and <em>Average only</em>. Write the average at the left end, at the right end, and the share of impossible points. Then press <em>Debt ratio</em>, then <em>Loan amount</em>, and write the same three numbers for each.</p>
+        <div class="prompt-box good"><span class="label">★ Three average lines, after you have tried</span>              left   right  impossible
+Income        43.1   83.0   20.0%
+Debt ratio    84.2   19.7    0.0%
+Loan amount   95.1   23.4   49.2%
+
+Debt ratio is the only line with no
+impossible points: setting debt does
+not change the loan or the income.</div>
+      </div>
+      <div class="step">
+        <p><strong>Open it up.</strong> Six minutes. Press <em>Debt ratio</em>, then <em>Average and 40 applicants</em>. Amber lines are applicants with income under 45k. Then press <em>Split by income under 45k</em>. Write where each group's line starts and ends, and what the single average line missed.</p>
+        <div class="prompt-box good"><span class="label">★ The debt ratio line, split, after you have tried</span>Debt ratio 6% to 69%
+Under 45k (76)     85.6 to  5.9
+45k or more (124)  83.4 to 28.2
+Average            84.2 to 19.7
+
+At 60% debt: under 45k 14.4,
+45k or more 36.3, average 28.0.
+The extra penalty for debt above 38%
+applies only under 45k income. The
+average sits between the two groups
+and matches neither.</div>
+      </div>
+      <div class="step">
+        <p><strong>Four questions.</strong> Four minutes. Answer the four questions under the exercise from what it shows. Then press <em>Check my answers</em>.</p>
+        <div class="prompt-box good"><span class="label">★ The answers, after you have tried</span>1 Income under 45k
+2 14.4
+3 49.2%
+4 Debt ratio</div>
+      </div>
+      <div class="step">
+        <p><strong>Your check.</strong> Six minutes. Open <code>corbel-applicants.csv</code> from <a href="https://github.com/phoebefu6/learn-explainable-ai-with-phoebe/tree/main/starter">the starter</a>, or use paper, and find the lowest and highest loan as a share of income: that is what real looks like at Corbel. Then pick one column of a model you know at work. Write: the range you would slide it over, a group you expect to go its own way and why, the related column that could make some points impossible, and how you would count them. Ask a partner which group they would split by first.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">An average line shipped alone</span>Partial dependence, debt ratio
+Average line only
+Individual curves: not drawn
+Groups split: none
+Impossible points: not counted
+Conclusion: every applicant's score
+falls the same way as debt rises.
+
+Who does this line describe?</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li>Find a partial dependence plot your team or a vendor uses. Ask whether anyone has looked at the individual curves under it.</li>
+      <li>For one column in a model you know, name a group you expect to respond differently, and say why.</li>
+      <li>Write the rule for a real combination of two related columns in your data, as Corbel's loan-to-income range does.</li>
+      <li>Read the abstract of Goldstein and colleagues, 2015. Note what they say an average curve can do.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · The average partial dependence line for a column is almost flat. What should you do before saying the column does not matter?</p>
+      <button class="qopt" type="button">A · Check the model's accuracy on a test set</button>
+      <button class="qopt" type="button">B · Look at the individual curves: groups may move opposite ways and cancel out</button>
+      <button class="qopt" type="button">C · Slide the column over a wider range of values</button>
+      <button class="qopt" type="button">D · Average over more applicants to steady the line</button>
+      <p class="qwhy">A flat average can be two groups going opposite ways. Goldstein and colleagues: an average curve can obfuscate the relationship when there are interactions.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · On a partial dependence plot, many points pair the column's value with other columns no real person has. What does that mean for the line?</p>
+      <button class="qopt" type="button">A · The line is wrong and must be deleted</button>
+      <button class="qopt" type="button">B · The model was trained on bad data</button>
+      <button class="qopt" type="button">C · Nothing: the model can score any input it is given</button>
+      <button class="qopt" type="button">D · Part of the line comes from scores for people who could not exist, so read it with care there</button>
+      <p class="qwhy">Apley and Zhu: the plot extrapolates outside the region of real data, which can make it unreliable. Count the share and print it; consider an ALE plot alongside.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · What is one point on a partial dependence line?</p>
+      <button class="qopt" type="button">A · The average score when every applicant is given that one value</button>
+      <button class="qopt" type="button">B · The score of the most typical applicant at that value</button>
+      <button class="qopt" type="button">C · The share of applicants who have that value</button>
+      <button class="qopt" type="button">D · How much one applicant's score changes at that value</button>
+      <p class="qwhy">Set everyone to the value, score them all, average. The individual curve is the same recipe for one applicant.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Gradient boosting and tools for interpreting it</span><span class="note">Friedman JH, Greedy function approximation: A gradient boosting machine, The Annals of Statistics 29(5), 2001 (abstract only). Read 19 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The average partial relationship; individual curves; an average can obfuscate</span><span class="note">Goldstein A, Kapelner A, Bleich J, Pitkin E, Journal of Computational and Graphical Statistics 24(1), 2015 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The extrapolation pitfall; accumulated local effects</span><span class="note">Apley DW, Zhu J, Journal of the Royal Statistical Society Series B 82(4), 2020 (arXiv abstract and journal summary)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Over-emphasis of correlated features in partial dependence plots</span><span class="note">Hooker G, Mentch L, Zhou S, Statistics and Computing 31(6), 2021 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Unconditional expectations as the right way to drop features</span><span class="note">Janzing D, Minorics L, Bloebaum P, AISTATS 2020 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every line, group and impossible share in the exercise</span><span class="note">Calculated in the page from the constructed applicants; a separate Python program gives the same results</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Corbel Credit, its applicants and its team</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Partial dependence</b><span>Set everyone to one value, score, average.</span></div>
+      <div class="cheat-item"><b>Individual curve</b><span>The same recipe for one applicant.</span></div>
+      <div class="cheat-item"><b>Interaction</b><span>One column's effect depends on another.</span></div>
+      <div class="cheat-item"><b>Split</b><span>One line per group you suspect, with counts.</span></div>
+      <div class="cheat-item"><b>Impossible points</b><span>Count them; print the share.</span></div>
+      <div class="cheat-item"><b>ALE</b><span>An alternative that avoids extrapolation.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Partial dependence shows how the score moves on average. Session 5 turns back to one declined applicant and asks the practical question: what is the smallest change that would flip the decision, and could they actually make it?</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 4 of 6 · learn-explainable-ai-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a3-shap-computed-exactly.html">← Prev: SHAP, computed exactly</a> &nbsp;·&nbsp; <a href="a5-counterfactuals.html">Next: Counterfactuals: what would change the decision →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/model-data.js?v=1"></script>
+<script src="../assets/model-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

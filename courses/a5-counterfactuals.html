@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 5 of 6. A counterfactual explanation answers the applicant&#x27;s real question: what would have to be different for a yes? Find the smallest change for three declined applicants, keep only the changes a person can actually make, and add a &quot;what would change it&quot; line to the notice.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Counterfactuals: what would change the decision - learn explainable AI with phoebe">
+<meta property="og:description" content="Session 5 of 6. A counterfactual explanation answers the applicant&#x27;s real question: what would have to be different for a yes? Find the smallest change for three declined applicants, keep only the changes a person can actually make, and add a &quot;what would change it&quot; line to the notice.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/courses/a5-counterfactuals.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Counterfactuals: what would change the decision - learn explainable AI with phoebe">
+<meta name="twitter:description" content="Session 5 of 6. A counterfactual explanation answers the applicant&#x27;s real question: what would have to be different for a yes? Find the smallest change for three declined applicants, keep only the changes a person can actually make, and add a &quot;what would change it&quot; line to the notice.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-explainable-ai-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 5 · Counterfactuals: what would change the decision - learn explainable AI with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-explainable-ai-with-phoebe</a> / Session 5 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Explainable AI · Session 5 of 6</div>
+    <h1>Counterfactuals: what would <span class="accent">change the decision</span></h1>
+    <p class="sub">The applicant from session 1 asked why they were declined instead of approved. Sessions 2 to 4 answered with columns, shares and curves. This session answers in the applicant's own terms: the smallest change that would turn the decline into an approval. Then it asks whether the applicant could ever make that change.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Advanced-practical</span>
+      <span class="chip audience">Analysts, data scientists, risk and compliance reviewers, product owners</span>
+      <span class="chip audience">No code: the exercise runs in the page</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1.6">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · The smallest change that flips a decision, changes a person can make, and the assumptions underneath</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: Find what would change the decision</span>
+      <span class="a4" style="flex:1.6">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where this session sits</h2>
+    </div>
+    <p class="lede">Session 4 found a step in Corbel's model: below one income line, high debt costs extra. This session asks what each declined applicant would need to change to cross the approval line at 60. The example is <strong>Corbel Credit, a constructed small lender</strong>; its applicants and its model are made up for teaching. The papers and rules quoted are real and were read on 19 December 2026. Nothing here is legal advice. A <strong>counterfactual</strong> is the smallest change to an applicant's columns that flips the decision. <strong>Recourse</strong> is a change the person can actually make.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">🔍 Every diagram zooms</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with.</strong> You leave with a "what would change it" line for a decline notice that names a change the applicant can make, the limits you used to call it realistic, and the model version it came from.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the smallest change</span>
+      <h2>What is the smallest change that flips it?</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Take one declined applicant. Move one column at a time, keep the other five as they applied, and stop at the first value that reaches 60. That value is a counterfactual. It answers "what would have to be different?" without opening the model.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Applicant 1262, score 54.1, declined. Three sliders, each moved alone. Income from 50k to 63k reaches a score of 60.3. Loan amount from 19k down to 15k reaches 61.6. Debt ratio from 35% down to 29% reaches 60.7. A gauge on the right shows the score at 54.1, under a dashed approval line at 60.">
+        <defs>
+          <filter id="a5aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="10" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5aB { font: 800 12px Inter, sans-serif; fill: #92400E; }
+          .a5aL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a5aN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a5aR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .a5aS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a5aSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(40 70) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#FDE9C4"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#FDE9C4"/></g>
+          <rect x="260" y="66" width="260" height="8" rx="6" fill="#F5F4FD"/>
+          <circle cx="347" cy="70" r="7" fill="#E1DEF7"/>
+          <circle cx="459" cy="70" r="8" fill="#FDE9C4"/>
+          <path d="M357 54 L449 54" marker-end="url(#a5aAr)"/>
+          <rect x="260" y="136" width="260" height="8" rx="6" fill="#F5F4FD"/>
+          <circle cx="416" cy="140" r="7" fill="#E1DEF7"/>
+          <circle cx="347" cy="140" r="8" fill="#FDE9C4"/>
+          <path d="M406 124 L357 124" marker-end="url(#a5aAr)"/>
+          <rect x="260" y="206" width="260" height="8" rx="6" fill="#F5F4FD"/>
+          <circle cx="416" cy="210" r="7" fill="#E1DEF7"/>
+          <circle cx="354" cy="210" r="8" fill="#FDE9C4"/>
+          <path d="M406 194 L364 194" marker-end="url(#a5aAr)"/>
+          <rect x="770" y="50" width="24" height="180" rx="6" fill="#FFFFFF"/>
+          <rect x="770" y="145.4" width="24" height="84.6" rx="6" fill="#E1DEF7"/>
+          <path d="M758 110 L806 110" fill="none" stroke-dasharray="6 5"/>
+        </g>
+        <text class="a5aB" x="62" y="160" text-anchor="middle">Applicant 1262</text>
+        <text class="a5aS" x="62" y="178" text-anchor="middle">score 54.1</text>
+        <text class="a5aR" x="62" y="196" text-anchor="middle">declined</text>
+        <text class="a5aL" x="170" y="74">Income</text>
+        <text class="a5aS" x="347" y="94" text-anchor="middle">50k</text>
+        <text class="a5aS" x="459" y="94" text-anchor="middle">63k</text>
+        <text class="a5aS" x="546" y="74">alone: score 60.3</text>
+        <text class="a5aL" x="170" y="144">Loan amount</text>
+        <text class="a5aS" x="416" y="164" text-anchor="middle">19k</text>
+        <text class="a5aS" x="347" y="164" text-anchor="middle">15k</text>
+        <text class="a5aS" x="546" y="144">alone: score 61.6</text>
+        <text class="a5aL" x="170" y="214">Debt ratio</text>
+        <text class="a5aS" x="416" y="234" text-anchor="middle">35%</text>
+        <text class="a5aS" x="354" y="234" text-anchor="middle">29%</text>
+        <text class="a5aS" x="546" y="214">alone: score 60.7</text>
+        <text class="a5aS" x="752" y="114" text-anchor="end">approve at 60</text>
+        <text class="a5aS" x="752" y="149.4" text-anchor="end">54.1 now</text>
+        <text class="a5aS" x="782" y="38" text-anchor="middle">score</text>
+        <text class="a5aN" x="40" y="280">Constructed Corbel numbers, Model A. Each column is moved alone; the other five stay as applied.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three different single changes, each one just enough to cross 60</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The smallest change<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Sandra Wachter, Brent Mittelstadt and Chris Russell proposed this kind of explanation in 2017. Counterfactual explanations "describe the smallest change to the world that can be made to obtain a desirable outcome". They argued that "explanations can, in principle, be offered without opening the black box." You only need to ask the model for scores. For applicant 1262 in the figure, three different changes each reach 60 on their own.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>It answers the applicant's question<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Session 1 found that people ask why this happened <em>instead of</em> something else. The applicant asks why they were declined instead of approved. A counterfactual answers exactly that: here is the nearest approved version of your application. Wachter and colleagues name one aim of an explanation as helping a person "to understand what would need to change in order to receive a desired result in the future, based on the current decision-making model." Note the last words: the current model.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Different from a Shapley value<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A Shapley value from <a href="a3-shap-computed-exactly.html">session 3</a> says how far each column pushed the score from a comparison group's average. A counterfactual says how far one column would have to move to cross the line. A column can have a large Shapley value and still need a huge change to flip the decision, or a small one. The two answer different questions, and the applicant usually asks the second.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Three answers for one phone call.</strong> Applicant 1262 calls the constructed Corbel complaints team and asks what would get a yes. Income of 63k, a loan of 15k, or a debt ratio of 29% would each do it alone. The complaints team has to choose which to say, or say all three. Each is true of today's model. None says what the applicant can actually do. Constructed Corbel numbers.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers changes a person can make</span>
+      <h2>Recourse: a change the person can make</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A counterfactual can point at a column nobody can change. Missed payments are in the past. Credit history and years at an address only grow with time. An answer that needs those to change is true about the model and useless to the applicant. Recourse keeps only the changes a person can make, within realistic limits.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: an applicant with three columns drawn as sliders they can move within limits, income up to 30% more, loan amount down to half, debt ratio down to 15%, and three columns drawn as bolted blocks: missed payments, credit history and years at address. Right: a bar chart of Corbel&#x27;s 757 declined applicants. A realistic change in income alone flips 237 of them, loan amount alone 497, debt ratio alone 552, any one of the three 596. For 161 applicants none of the three works alone within the limits.">
+        <defs>
+          <filter id="a5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5bA { font: 700 11px Inter, sans-serif; fill: #2A2170; }
+          .a5bN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a5bR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .a5bS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a5bSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(40 60) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <rect x="110" y="60" width="90" height="8" rx="6" fill="#F5F4FD"/>
+          <circle cx="150" cy="64" r="6" fill="#FDE9C4"/>
+          <rect x="110" y="90" width="90" height="8" rx="6" fill="#F5F4FD"/>
+          <circle cx="150" cy="94" r="6" fill="#FDE9C4"/>
+          <rect x="110" y="120" width="90" height="8" rx="6" fill="#F5F4FD"/>
+          <circle cx="150" cy="124" r="6" fill="#FDE9C4"/>
+          <rect x="110" y="184" width="70" height="26" rx="3" fill="#E1DEF7"/><circle cx="118" cy="192" r="2"/><circle cx="118" cy="202" r="2"/><circle cx="172" cy="192" r="2"/><circle cx="172" cy="202" r="2"/>
+          <rect x="110" y="218" width="70" height="26" rx="3" fill="#E1DEF7"/><circle cx="118" cy="226" r="2"/><circle cx="118" cy="236" r="2"/><circle cx="172" cy="226" r="2"/><circle cx="172" cy="236" r="2"/>
+          <rect x="110" y="252" width="70" height="26" rx="3" fill="#E1DEF7"/><circle cx="118" cy="260" r="2"/><circle cx="118" cy="270" r="2"/><circle cx="172" cy="260" r="2"/><circle cx="172" cy="270" r="2"/>
+          <path d="M440 40 L440 278" fill="none" stroke-dasharray="6 5"/>
+          <rect x="590" y="52" width="93.9" height="22" rx="6" fill="#E1DEF7"/>
+          <rect x="590" y="88" width="196.8" height="22" rx="6" fill="#E1DEF7"/>
+          <rect x="590" y="124" width="218.6" height="22" rx="6" fill="#E1DEF7"/>
+          <rect x="590" y="160" width="236.0" height="22" rx="6" fill="#E1DEF7"/>
+          <rect x="590" y="196" width="63.8" height="22" rx="6" fill="#FDE9C4"/>
+        </g>
+        <text class="a5bA" x="40" y="34">WHAT AN APPLICANT CAN CHANGE</text>
+        <text class="a5bS" x="212" y="68">Income: up to 30% more</text>
+        <text class="a5bS" x="212" y="98">Loan amount: down to half</text>
+        <text class="a5bS" x="212" y="128">Debt ratio: down to 15%</text>
+        <text class="a5bA" x="110" y="172">FIXED TODAY</text>
+        <text class="a5bS" x="192" y="202">Missed payments: in the past</text>
+        <text class="a5bS" x="192" y="236">Credit history: only grows</text>
+        <text class="a5bS" x="192" y="270">Years at address: only grows</text>
+        <text class="a5bA" x="470" y="34">757 DECLINED: ONE REALISTIC CHANGE IN</text>
+        <text class="a5bS" x="470" y="67">income alone</text>
+        <text class="a5bS" x="690" y="67">237</text>
+        <text class="a5bS" x="470" y="103">loan alone</text>
+        <text class="a5bS" x="793" y="103">497</text>
+        <text class="a5bS" x="470" y="139">debt ratio alone</text>
+        <text class="a5bS" x="815" y="139">552</text>
+        <text class="a5bS" x="470" y="175">any one of them</text>
+        <text class="a5bS" x="832" y="175">596</text>
+        <text class="a5bS" x="470" y="211">none of them</text>
+        <text class="a5bR" x="660" y="211">161</text>
+        <text class="a5bS" x="470" y="248">161 of 757 is 21%: the notice has no realistic</text>
+        <text class="a5bS" x="470" y="264">single change to offer them.</text>
+        <text class="a5bN" x="40" y="306">Constructed Corbel numbers, Model A. The limits are the exercise's; each column is moved alone.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - for some declined applicants, no single realistic change is enough</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Recourse<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Berk Ustun, Alexander Spangher and Yang Liu wrote in 2019: "When a person is denied a loan by a credit score, for example, they should be able to alter its input variables in a way that guarantees approval. Otherwise, they will be denied the loan as long as the model is deployed." They call this recourse, "the ability of a person to change the decision of a model by altering actionable input variables (e.g., income vs. age or marital status)." They found that "recourse can be significantly affected by standard practices in model development".</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Several options, each one possible<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Ramaravind Mothilal, Amit Sharma and Chenhao Tan argued in 2020 that good counterfactuals need "feasibility of the counterfactual actions given user context and constraints, and diversity among the counterfactuals presented." Feasible means the person could do it. Diverse means more than one route: applicant 1262 has three. Their open-source tool, DiCE, searches for several at once. In Corbel's data, 161 declined applicants have no single realistic route at all, and the notice should not pretend otherwise.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Where to go is not how to get there<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Amir-Hossein Karimi, Bernhard Schoelkopf and Isabel Valera wrote in 2021: "counterfactual explanations inform an individual where they need to get to, but not how to get there." Columns are linked in the world. Debt ratio is debt as a share of income, so a rise in income lowers it too. A model can also have steps: session 4 found an income line below which high debt costs extra, so a small rise in income can make the score jump. The slider moves one number; a person changes their life.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The same rule for every applicant.</strong> Corbel's constructed data scientist wrote the limits down before running a single search: income up to 30% more, the loan down to half, debt ratio down to 15%, and three columns fixed. The credit risk lead signed them. Without a written rule, the search could offer anything the model accepts, including an applicant with no missed payments in the past. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers hidden assumptions and the notice</span>
+      <h2>Hidden assumptions, and the line in the notice</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A decline notice lists the main reasons, as <a href="a1-who-is-asking.html">session 1</a> read in Regulation B. <a href="a3-shap-computed-exactly.html">Session 3</a> showed that the reasons depend on what they are compared with. A "what would change it" line goes one step further. It also carries assumptions that are easy to miss.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A notice letter on the left with one added line, marked pale amber: what would change the decision. Arrows lead to three hidden assumptions. One: the change maps to a real action, drawn as a slider leading to a person. Two: the model stays the same, drawn as a grid that changes after a retrain. Three: more is always better, drawn as a curve with a step in it crossing the line at 60.">
+        <defs>
+          <filter id="a5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5cH { font: 800 12px Inter, sans-serif; fill: #1B1838; }
+          .a5cL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a5cN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a5cS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a5cSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M40 56 L144 56 L160 72 L160 226 L40 226 Z" fill="#FFFFFF"/><path d="M144 56 L144 72 L160 72"/><path d="M52 86 L148 86" stroke="#4A4766" stroke-width="1.4"/><path d="M52 99 L134 99" stroke="#4A4766" stroke-width="1.4"/><path d="M52 112 L148 112" stroke="#4A4766" stroke-width="1.4"/><path d="M52 125 L134 125" stroke="#4A4766" stroke-width="1.4"/><path d="M52 138 L148 138" stroke="#4A4766" stroke-width="1.4"/><path d="M52 151 L134 151" stroke="#4A4766" stroke-width="1.4"/><path d="M52 164 L148 164" stroke="#4A4766" stroke-width="1.4"/><path d="M52 177 L134 177" stroke="#4A4766" stroke-width="1.4"/>
+          <rect x="52" y="196" width="96" height="14" rx="6" fill="#FDE9C4"/>
+          <path d="M166 190 L252 70" marker-end="url(#a5cAr)"/>
+          <path d="M166 200 L252 152" marker-end="url(#a5cAr)"/>
+          <path d="M166 210 L252 232" marker-end="url(#a5cAr)"/>
+          <rect x="258" y="40" width="320" height="60" rx="10" fill="#FFFFFF"/>
+          <rect x="258" y="120" width="320" height="60" rx="10" fill="#FFFFFF"/>
+          <rect x="258" y="200" width="320" height="60" rx="10" fill="#FFFFFF"/>
+          <rect x="600" y="64" width="80" height="8" rx="6" fill="#F5F4FD"/>
+          <circle cx="660" cy="68" r="6" fill="#FDE9C4"/>
+          <path d="M692 68 L760 68" marker-end="url(#a5cAr)"/>
+          <g transform="translate(772 40) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#E1DEF7"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#E1DEF7"/></g>
+          <rect x="600" y="124" width="88" height="14" fill="#E3E1F3"/><rect x="600" y="138" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="622" y="138" width="22" height="14" fill="#E1DEF7" stroke-width="1.2"/><rect x="644" y="138" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="666" y="138" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="600" y="152" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="622" y="152" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="644" y="152" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="666" y="152" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="600" y="124" width="88" height="42" fill="none"/>
+          <path d="M696 150 L744 150" marker-end="url(#a5cAr)"/>
+          <rect x="756" y="124" width="88" height="14" fill="#E3E1F3"/><rect x="756" y="138" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="778" y="138" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="800" y="138" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="822" y="138" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="756" y="152" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="778" y="152" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="800" y="152" width="22" height="14" fill="#E1DEF7" stroke-width="1.2"/><rect x="822" y="152" width="22" height="14" fill="#FFFFFF" stroke-width="1.2"/><rect x="756" y="124" width="88" height="42" fill="none"/>
+          <path d="M600 224 L850 224" fill="none" stroke-dasharray="6 5"/>
+          <path d="M600 254 C640 252 680 248 712 246 L716 212 C760 208 810 204 850 202" fill="none" stroke="#3B2F8F" stroke-width="2.4"/>
+        </g>
+        <text class="a5cL" x="40" y="250">The notice, with a</text>
+        <text class="a5cL" x="40" y="266">"what would change it" line</text>
+        <text class="a5cH" x="270" y="66.0">The change maps to an action</text>
+        <text class="a5cS" x="270" y="82.0">"Lower your debt ratio": pay what, and by when?</text>
+        <text class="a5cH" x="270" y="146.0">The model stays the same</text>
+        <text class="a5cS" x="270" y="162.0">A retrain next month can move the line.</text>
+        <text class="a5cH" x="270" y="226.0">More is always better</text>
+        <text class="a5cS" x="270" y="242.0">A step means a small change can flip it.</text>
+        <text class="a5cN" x="40" y="292">Three of the assumptions Barocas, Selbst and Raghavan list (2020), drawn as a toy. Dashed line: 60.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a "what would change it" line rests on assumptions the letter does not state</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The same trait as principal reasons<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Solon Barocas, Andrew Selbst and Manish Raghavan compared counterfactuals with the reasons US credit law asks for. In 2020 they wrote that both "explain a decision by highlighting a set of features deemed most relevant--and withholding others." Both "seem to automate compliance with the law. But they are far more complex and subjective than they appear." Among the hidden assumptions they list: that "the underlying model is stable over time, monotonic, and limited to binary outcomes." Monotonic means more of a column always moves the score the same way.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Do counterfactuals give recourse? Both sides<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Yes, in a useful sense: Wachter and colleagues (2017) aim to show "what would need to change"; Ustun and colleagues (2019) build tools that guarantee recourse for linear models; Mothilal and colleagues (2020) add feasibility and diversity. Not by themselves: Karimi and colleagues (2021) "caution against the use of counterfactual explanations as a recommendable set of actions for recourse", and Barocas and colleagues (2020) say "the disconnect between features in the model and actions in the real world" must be understood first. The question is open. Write down which side your notice relies on.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the notice text says<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Regulation B's official interpretation says the reasons "must relate to and accurately describe the factors actually considered or scored by a creditor." It also says: "A creditor need not describe how or why a factor adversely affected an applicant." So a "what would change it" line is not something the quoted text asks for. If you add one, it must come from the same model version that made the decision, and it should name the date it stops being true.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>A target that moved.</strong> In a constructed Corbel case, an applicant was told in March which debt ratio would have been enough. They paid down a card and reapplied in May. The model had been retrained in April, and the same debt ratio now scored just under 60. The March line was true about the March model. The notice had not said so, and the complaints team had to explain the difference. Constructed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Find what would change the decision</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Use the exercise to find the smallest single changes for three of Corbel's declined applicants, check them against the realistic limits, then add a "what would change it" line to a decline notice.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps: move one column at a time, check the limits and the fixed columns, answer four questions, write the notice line.">
+        <defs>
+          <filter id="a5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1838" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5dL { font: 600 12px Inter, sans-serif; fill: #1B1838; }
+          .a5dN { font: 400 12px Inter, sans-serif; fill: #4A4766; }
+          .a5dS { font: 400 11px Inter, sans-serif; fill: #4A4766; }
+        </style>
+        <g filter="url(#a5dSk)" fill="none" stroke="#1B1838" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="50" width="110" height="8" rx="6" fill="#F5F4FD"/>
+          <circle cx="80" cy="54" r="6" fill="#FDE9C4"/>
+          <rect x="40" y="74" width="110" height="8" rx="6" fill="#F5F4FD"/>
+          <circle cx="120" cy="78" r="6" fill="#E1DEF7"/>
+          <rect x="40" y="98" width="110" height="8" rx="6" fill="#F5F4FD"/>
+          <circle cx="60" cy="102" r="6" fill="#E1DEF7"/>
+          <path d="M164 78 L206 78" marker-end="url(#a5dAr)"/>
+          <rect x="220" y="44" width="90" height="30" rx="3" fill="#E1DEF7"/><circle cx="228" cy="52" r="2"/><circle cx="228" cy="66" r="2"/><circle cx="302" cy="52" r="2"/><circle cx="302" cy="66" r="2"/>
+          <rect x="220" y="84" width="90" height="30" rx="3" fill="#E1DEF7"/><circle cx="228" cy="92" r="2"/><circle cx="228" cy="106" r="2"/><circle cx="302" cy="92" r="2"/><circle cx="302" cy="106" r="2"/>
+          <path d="M324 78 L366 78" marker-end="url(#a5dAr)"/>
+          <rect x="380" y="40" width="64" height="18" fill="#E3E1F3"/><rect x="380" y="58" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="412" y="58" width="32" height="18" fill="#FDE9C4" stroke-width="1.2"/><rect x="380" y="76" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="412" y="76" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="380" y="94" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="412" y="94" width="32" height="18" fill="#FDE9C4" stroke-width="1.2"/><rect x="380" y="112" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="412" y="112" width="32" height="18" fill="#FFFFFF" stroke-width="1.2"/><rect x="380" y="40" width="64" height="90" fill="none"/>
+          <path d="M458 78 L500 78" marker-end="url(#a5dAr)"/>
+          <path d="M514 34 L564 34 L580 50 L580 118 L514 118 Z" fill="#FDE9C4"/><path d="M564 34 L564 50 L580 50"/><path d="M526 64 L568 64" stroke="#4A4766" stroke-width="1.4"/><path d="M526 77 L554 77" stroke="#4A4766" stroke-width="1.4"/><path d="M526 90 L568 90" stroke="#4A4766" stroke-width="1.4"/><path d="M526 103 L554 103" stroke="#4A4766" stroke-width="1.4"/>
+        </g>
+        <text class="a5dL" x="95" y="156" text-anchor="middle">Move one column</text>
+        <text class="a5dS" x="95" y="174" text-anchor="middle">6 min</text>
+        <text class="a5dL" x="265" y="156" text-anchor="middle">Limits and locks</text>
+        <text class="a5dS" x="265" y="174" text-anchor="middle">5 min</text>
+        <text class="a5dL" x="412" y="156" text-anchor="middle">Four questions</text>
+        <text class="a5dS" x="412" y="174" text-anchor="middle">4 min</text>
+        <text class="a5dL" x="547" y="156" text-anchor="middle">The notice line</text>
+        <text class="a5dS" x="547" y="174" text-anchor="middle">7 min</text>
+        <text class="a5dN" x="30" y="222">A change the applicant cannot make is not an answer they can use.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - move it, check it, answer, write it down</figcaption>
+    </figure>
+
+    <div id="xai-bench" data-mode="counterfactual"></div>
+    <noscript><p>The exercise needs JavaScript. The figures above show its main result.</p></noscript>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Move one column.</strong> Six minutes. In <em>Find what would change the decision</em>, choose <em>Low income, high debt (1294)</em>. Move only the <em>Income</em> slider until the decision reads Approve, and write the value. Press <em>Reset</em>, then do the same with <em>Loan amount</em>, then <em>Debt ratio</em>. Watch the score as income rises: does it climb smoothly?</p>
+        <div class="prompt-box good"><span class="label">★ Applicant 1294, after you have tried</span>Income      36k to 45k   (score 76.9)
+Loan amount 11k to 8k    (score 63.0)
+Debt ratio  50% to 47%   (score 61.4)
+
+Income does not climb smoothly:
+44k scores 58.4, 45k scores 76.9.
+At 45k the extra debt penalty stops.
+A step in the model, not a slope.</div>
+      </div>
+      <div class="step">
+        <p><strong>Limits and locks.</strong> Five minutes. Choose <em>Large loan for the income (1313)</em>, then <em>Three missed payments (1192)</em>. For each, try the sliders, then press <em>Show the smallest single changes</em>. Write which changes are realistic and which are too far. Look at the three columns marked <em>Fixed today</em>.</p>
+        <div class="prompt-box good"><span class="label">★ Two applicants, after you have tried</span>1313  Income  62k to 79k  realistic
+      Loan    35k to 28k  realistic
+      Debt    30% to 24%  realistic
+
+1192  No column alone works within
+      the limits. Without limits:
+      income 111k, loan 6k, debt 12%.
+      At half the loan (7k) the score
+      is 59.8: just short. The three
+      missed payments are fixed.</div>
+      </div>
+      <div class="step">
+        <p><strong>Four questions.</strong> Four minutes. Answer the four questions under the exercise from what it shows. Then press <em>Check my answers</em>.</p>
+        <div class="prompt-box good"><span class="label">★ The answers, after you have tried</span>1 45k
+2 28k
+3 0   (no realistic single change)
+4 12%</div>
+      </div>
+      <div class="step">
+        <p><strong>The notice line.</strong> Seven minutes. Open <code>adverse-action-notice-template.md</code> from <a href="https://github.com/phoebefu6/learn-explainable-ai-with-phoebe/tree/main/starter">the starter</a>, or use paper. Fill it for applicant 1313 and add one line under the reasons: "What would change it". Name a change they can make, the limits you used, and the model version. Then write the same line for a declined case in a model you know, or say plainly that no realistic single change exists. Ask a partner whether the applicant could act on it.</p>
+        <div class="prompt-box good"><span class="label">★ Applicant 1313's line, after you have tried</span>What would change it: with the same
+income and debts, a loan of 28k or
+less would have been approved.
+Limits used: loan down to half,
+income up to 30% more, debt ratio
+down to 15%. Past missed payments,
+credit history and years at address
+are not counted as changes.
+Model A, version of this decision.
+True for this model only.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">A line the applicant cannot use</span>What would change it: have a longer
+credit history and no missed payments
+in the last two years.
+Limits used: not recorded.
+Model version: not recorded.
+
+Which of these could the applicant do
+before reapplying next month?</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li>Take one declined case from a model you know. Find the smallest change in one column that flips it, and ask whether the person could make it.</li>
+      <li>List the columns of that model that a person cannot change. Write who decided the list.</li>
+      <li>Write the realistic limits for the columns a person can change, and ask one colleague whether they agree.</li>
+      <li>Read the abstract of Barocas, Selbst and Raghavan, 2020. Mark the assumption your model is most likely to break.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · A counterfactual tool tells a declined applicant: "with no missed payments in the last two years, you would be approved." What is wrong with it?</p>
+      <button class="qopt" type="button">A · It names only one column</button>
+      <button class="qopt" type="button">B · It is true of the model, but the applicant cannot change the past</button>
+      <button class="qopt" type="button">C · It should give a score, not a change</button>
+      <button class="qopt" type="button">D · It does not compare with approved applicants</button>
+      <p class="qwhy">A counterfactual describes the model. Recourse needs a change the person can make. Missed payments are fixed today, so the line offers nothing to act on.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · One declined applicant can reach 60 by a higher income alone, a smaller loan alone, or a lower debt ratio alone. What should the notice line do?</p>
+      <button class="qopt" type="button">A · Pick the change with the largest Shapley value</button>
+      <button class="qopt" type="button">B · Show only the smallest number</button>
+      <button class="qopt" type="button">C · Leave the line out because there is no single answer</button>
+      <button class="qopt" type="button">D · Offer the realistic ones, say each works alone, and name the limits used</button>
+      <p class="qwhy">Mothilal and colleagues argue for feasibility and diversity: more than one possible route. Saying each works alone and naming the limits keeps the line honest.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Corbel retrains its model every month. What does that mean for a "what would change it" line sent today?</p>
+      <button class="qopt" type="button">A · It is true of today's model, so record the model version and say it may not hold after a retrain</button>
+      <button class="qopt" type="button">B · Nothing, because counterfactuals do not depend on the model</button>
+      <button class="qopt" type="button">C · It must be sent again every month</button>
+      <button class="qopt" type="button">D · It becomes a principal reason under the rule</button>
+      <p class="qwhy">Wachter and colleagues tie the counterfactual to "the current decision-making model". Barocas and colleagues list stability over time as a hidden assumption.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The smallest change; explanations without opening the black box; what would need to change</span><span class="note">Wachter S, Mittelstadt B, Russell C, Counterfactual Explanations without Opening the Black Box, Harvard Journal of Law &amp; Technology, 2018 (arXiv 1711.00399, 2017). Read 19 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Recourse: altering actionable input variables</span><span class="note">Ustun B, Spangher A, Liu Y, Actionable Recourse in Linear Classification, FAT* 2019 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Where they need to get to, but not how to get there</span><span class="note">Karimi AH, Schoelkopf B, Valera I, Algorithmic Recourse: from Counterfactual Explanations to Interventions, FAccT 2021 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Feasibility and diversity; DiCE</span><span class="note">Mothilal RK, Sharma A, Tan C, Explaining machine learning classifiers through diverse counterfactual explanations, FAT* 2020 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Hidden assumptions behind counterfactuals and principal reasons</span><span class="note">Barocas S, Selbst AD, Raghavan M, FAT* 2020 (abstract)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Reasons describe the factors actually scored; how or why need not be described</span><span class="note">12 CFR Part 1002, Supplement I, comments 9(b)(2)-2 and 9(b)(2)-3</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every counterfactual and count in the exercise and figures</span><span class="note">Calculated in the page from the constructed applicants; a separate Python program gives the same results</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Corbel Credit, its applicants, its limits and its team</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Counterfactual</b><span>The smallest change that flips it.</span></div>
+      <div class="cheat-item"><b>Recourse</b><span>A change the person can make.</span></div>
+      <div class="cheat-item"><b>Fixed columns</b><span>The past, and what only grows.</span></div>
+      <div class="cheat-item"><b>Limits</b><span>Write them down before you search.</span></div>
+      <div class="cheat-item"><b>Steps</b><span>A small change can make a big jump.</span></div>
+      <div class="cheat-item"><b>The notice line</b><span>Name the change, the limits, the version.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Sessions 1 to 5 built explanations you computed yourself. Session 6 turns to explanations other people sell and other models write: how an explanation can be gamed, what attention maps and written reasoning in language models do and do not show, and how to review a vendor's pitch.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 5 of 6 · learn-explainable-ai-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a4-partial-dependence.html">← Prev: Partial dependence and the averages that hide</a> &nbsp;·&nbsp; <a href="a6-explaining-llms.html">Next: Explaining LLMs, and when explanations mislead →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/model-data.js?v=1"></script>
+<script src="../assets/model-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
